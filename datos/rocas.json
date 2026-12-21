@@ -1,0 +1,272 @@
+{
+ "binario": "rocas.bin",
+ "origen": "Poly Haven \u00b7 namaqualand_boulder_03, rock_moss_set_01 \u00b7 CC0",
+ "mallas": [
+  {
+   "nombre": "penon",
+   "grupo": "penon",
+   "material": "penon",
+   "vertices": 11534,
+   "caras": 22000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -1.0548,
+     -0.0147,
+     -1.3896
+    ],
+    [
+     1.3523,
+     1.4585,
+     1.6757
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     0,
+     138408
+    ],
+    "normal": [
+     138408,
+     46136
+    ],
+    "uv": [
+     184544,
+     46136
+    ],
+    "indice": [
+     230680,
+     132000
+    ]
+   }
+  },
+  {
+   "nombre": "rock01",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 3502,
+   "caras": 6000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -1.114,
+     -0.6566,
+     -1.6966
+    ],
+    [
+     1.1236,
+     0.8161,
+     1.6678
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     362680,
+     42024
+    ],
+    "normal": [
+     404704,
+     14008
+    ],
+    "uv": [
+     418712,
+     14008
+    ],
+    "indice": [
+     432720,
+     36000
+    ]
+   }
+  },
+  {
+   "nombre": "rock02",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 3620,
+   "caras": 6000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -1.2731,
+     -0.4656,
+     -1.6444
+    ],
+    [
+     1.3823,
+     0.7964,
+     1.6193
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     468720,
+     43440
+    ],
+    "normal": [
+     512160,
+     14480
+    ],
+    "uv": [
+     526640,
+     14480
+    ],
+    "indice": [
+     541120,
+     36000
+    ]
+   }
+  },
+  {
+   "nombre": "rock03",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 2741,
+   "caras": 5000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -1.018,
+     -0.4109,
+     -1.0236
+    ],
+    [
+     1.0906,
+     0.6888,
+     1.056
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     577120,
+     32892
+    ],
+    "normal": [
+     610012,
+     10964
+    ],
+    "uv": [
+     620976,
+     10964
+    ],
+    "indice": [
+     631940,
+     30000
+    ]
+   }
+  },
+  {
+   "nombre": "rock04",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 3372,
+   "caras": 6000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.9503,
+     -0.661,
+     -0.8874
+    ],
+    [
+     1.1774,
+     1.1073,
+     1.077
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     661940,
+     40464
+    ],
+    "normal": [
+     702404,
+     13488
+    ],
+    "uv": [
+     715892,
+     13488
+    ],
+    "indice": [
+     729380,
+     36000
+    ]
+   }
+  },
+  {
+   "nombre": "rock05",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 3232,
+   "caras": 6000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.8607,
+     -0.5726,
+     -1.3509
+    ],
+    [
+     0.956,
+     0.6323,
+     1.6477
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     765380,
+     38784
+    ],
+    "normal": [
+     804164,
+     12928
+    ],
+    "uv": [
+     817092,
+     12928
+    ],
+    "indice": [
+     830020,
+     36000
+    ]
+   }
+  },
+  {
+   "nombre": "rock06",
+   "grupo": "roca",
+   "material": "roca",
+   "vertices": 3246,
+   "caras": 6000,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -1.2008,
+     -0.5281,
+     -1.4801
+    ],
+    [
+     0.9252,
+     0.7338,
+     1.2772
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     866020,
+     38952
+    ],
+    "normal": [
+     904972,
+     12984
+    ],
+    "uv": [
+     917956,
+     12984
+    ],
+    "indice": [
+     930940,
+     36000
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "vertices": 30268,
+ "caras": 46696,
+ "textura": "cabeza.jpg",
+ "binario": "cabeza.bin",
+ "bloques": {
+  "posicion": [
+   0,
+   363216
+  ],
+  "normal": [
+   363216,
+   121072
+  ],
+  "uv": [
+   484288,
+   242144
+  ],
+  "color": [
+   726432,
+   121072
+  ],
+  "indice": [
+   847504,
+   560352
+  ],
+  "cuerpo_indice": [
+   1407856,
+   561108
+  ]
+ },
+ "hueso": "cabeza",
+ "cuerpo_caras": [
+  50130,
+  46759
+ ],
+ "ajuste": {
+  "escala_por_alto": 0.3398,
+  "escala_por_ancho": 0.3399,
+  "escala_usada": 0.3398,
+  "cuerpo": {
+   "tope": 1.75,
+   "bufanda": 1.465,
+   "bufanda_alta": 1.564,
+   "ancho": 0.1958,
+   "y_ancha": 1.642,
+   "cx": -0.0223,
+   "cz": 0.0648,
+   "cuello": [
+    -0.0877,
+    0.0445,
+    -0.0672,
+    0.148
+   ]
+  },
+  "retrato": {
+   "tope": 0.501,
+   "bufanda": -0.3378,
+   "bufanda_alta": -0.0762,
+   "ancho": 0.5762,
+   "y_ancha": 0.1944,
+   "cx": -0.0121,
+   "cz": 0.0479,
+   "cuello": [
+    -0.2459,
+    0.2225,
+    -0.3003,
+    0.3474
+   ]
+  },
+  "cabeza_nueva_alto_m": 0.325
+ },
+ "silueta_iou": 0.805,
+ "encaje_foto": [
+  1.06,
+  1.06
+ ],
+ "cuello": {
+  "union": "collar",
+  "corte_y": 1.425,
+  "eje": [
+   -0.0217,
+   0.0345
+  ],
+  "anillo": 212,
+  "radio_m": 0.0,
+  "fondo_y": 1.39,
+  "color": [
+   0.365,
+   0.157,
+   0.202
+  ],
+  "parche_libre": true
+ },
+ "texeles_con_foto": 0.274,
+ "ajuste_color": {
+  "pelo": {
+   "texeles_ocultos": 1344363,
+   "campo": [
+    0.093,
+    0.135,
+    0.158
+   ],
+   "foto": [
+    0.134,
+    0.231,
+    0.252
+   ]
+  },
+  "piel": {
+   "texeles_ocultos": 59401,
+   "campo": [
+    0.567,
+    0.381,
+    0.339
+   ],
+   "foto": [
+    0.713,
+    0.529,
+    0.447
+   ]
+  },
+  "bufanda": {
+   "texeles_ocultos": 424687,
+   "campo": [
+    0.289,
+    0.168,
+    0.19
+   ],
+   "foto": [
+    0.404,
+    0.171,
+    0.19
+   ]
+  }
+ },
+ "tono_bufanda": [
+  0.967,
+  1.013,
+  1.076
+ ],
+ "tiempos": {
+  "cargar_y_fondo_s": 5.82,
+  "malla_s": 6.19,
+  "textura_s": 23.57,
+  "total_s": 36.7
+ }
+}

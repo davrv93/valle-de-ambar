@@ -1,0 +1,462 @@
+{
+ "binario": "arboles.bin",
+ "origen": "Poly Haven \u00b7 searsia_lucida \u00b7 CC0",
+ "mallas": [
+  {
+   "nombre": "a_tronco",
+   "grupo": "a",
+   "material": "tronco",
+   "vertices": 4875,
+   "caras": 5199,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.7987,
+     -0.0199,
+     -0.8419
+    ],
+    [
+     0.951,
+     2.314,
+     0.9738
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     0,
+     58500
+    ],
+    "normal": [
+     58500,
+     19500
+    ],
+    "uv": [
+     78000,
+     19500
+    ],
+    "indice": [
+     97500,
+     31194
+    ]
+   }
+  },
+  {
+   "nombre": "a_hojas",
+   "grupo": "a",
+   "material": "hojas",
+   "vertices": 25298,
+   "caras": 19643,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.8262,
+     0.1445,
+     -0.7742
+    ],
+    [
+     1.0085,
+     2.3244,
+     1.1285
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     128696,
+     303576
+    ],
+    "normal": [
+     432272,
+     101192
+    ],
+    "uv": [
+     533464,
+     101192
+    ],
+    "indice": [
+     634656,
+     117858
+    ]
+   }
+  },
+  {
+   "nombre": "a_tronco_lejos",
+   "grupo": "a",
+   "material": "tronco",
+   "vertices": 867,
+   "caras": 1300,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.4166,
+     0.2153,
+     -0.5887
+    ],
+    [
+     0.6094,
+     1.9003,
+     0.7304
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     752516,
+     10404
+    ],
+    "normal": [
+     762920,
+     3468
+    ],
+    "uv": [
+     766388,
+     3468
+    ],
+    "indice": [
+     769856,
+     7800
+    ]
+   }
+  },
+  {
+   "nombre": "a_hojas_lejos",
+   "grupo": "a",
+   "material": "hojas",
+   "vertices": 5688,
+   "caras": 4266,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.8342,
+     0.2804,
+     -0.7766
+    ],
+    [
+     0.9778,
+     2.35,
+     1.1403
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     777656,
+     68256
+    ],
+    "normal": [
+     845912,
+     22752
+    ],
+    "uv": [
+     868664,
+     22752
+    ],
+    "indice": [
+     891416,
+     25596
+    ]
+   }
+  },
+  {
+   "nombre": "b_tronco",
+   "grupo": "b",
+   "material": "tronco",
+   "vertices": 4244,
+   "caras": 5199,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.5833,
+     -0.0141,
+     -0.8401
+    ],
+    [
+     0.7353,
+     1.9756,
+     0.5639
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     917012,
+     50928
+    ],
+    "normal": [
+     967940,
+     16976
+    ],
+    "uv": [
+     984916,
+     16976
+    ],
+    "indice": [
+     1001892,
+     31194
+    ]
+   }
+  },
+  {
+   "nombre": "b_hojas",
+   "grupo": "b",
+   "material": "hojas",
+   "vertices": 18200,
+   "caras": 12934,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.732,
+     0.1376,
+     -0.8674
+    ],
+    [
+     0.745,
+     1.9698,
+     0.6735
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     1033088,
+     218400
+    ],
+    "normal": [
+     1251488,
+     72800
+    ],
+    "uv": [
+     1324288,
+     72800
+    ],
+    "indice": [
+     1397088,
+     77604
+    ]
+   }
+  },
+  {
+   "nombre": "b_tronco_lejos",
+   "grupo": "b",
+   "material": "tronco",
+   "vertices": 835,
+   "caras": 1264,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.3585,
+     0.2124,
+     -0.6503
+    ],
+    [
+     0.5144,
+     1.8091,
+     0.3581
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     1474692,
+     10020
+    ],
+    "normal": [
+     1484712,
+     3340
+    ],
+    "uv": [
+     1488052,
+     3340
+    ],
+    "indice": [
+     1491392,
+     7584
+    ]
+   }
+  },
+  {
+   "nombre": "b_hojas_lejos",
+   "grupo": "b",
+   "material": "hojas",
+   "vertices": 3978,
+   "caras": 2652,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.7437,
+     0.1514,
+     -0.8779
+    ],
+    [
+     0.7057,
+     1.9994,
+     0.6615
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     1498976,
+     47736
+    ],
+    "normal": [
+     1546712,
+     15912
+    ],
+    "uv": [
+     1562624,
+     15912
+    ],
+    "indice": [
+     1578536,
+     15912
+    ]
+   }
+  },
+  {
+   "nombre": "c_tronco",
+   "grupo": "c",
+   "material": "tronco",
+   "vertices": 3836,
+   "caras": 5200,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.7441,
+     -0.0191,
+     -0.6101
+    ],
+    [
+     0.7055,
+     1.5477,
+     0.57
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     1594448,
+     46032
+    ],
+    "normal": [
+     1640480,
+     15344
+    ],
+    "uv": [
+     1655824,
+     15344
+    ],
+    "indice": [
+     1671168,
+     31200
+    ]
+   }
+  },
+  {
+   "nombre": "c_hojas",
+   "grupo": "c",
+   "material": "hojas",
+   "vertices": 18349,
+   "caras": 14160,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.8075,
+     0.1462,
+     -0.6365
+    ],
+    [
+     0.7403,
+     1.6703,
+     0.6223
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     1702368,
+     220188
+    ],
+    "normal": [
+     1922556,
+     73396
+    ],
+    "uv": [
+     1995952,
+     73396
+    ],
+    "indice": [
+     2069348,
+     84960
+    ]
+   }
+  },
+  {
+   "nombre": "c_tronco_lejos",
+   "grupo": "c",
+   "material": "tronco",
+   "vertices": 650,
+   "caras": 984,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.7441,
+     0.2753,
+     -0.4229
+    ],
+    [
+     0.5769,
+     1.4972,
+     0.5357
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     2154308,
+     7800
+    ],
+    "normal": [
+     2162108,
+     2600
+    ],
+    "uv": [
+     2164708,
+     2600
+    ],
+    "indice": [
+     2167308,
+     5904
+    ]
+   }
+  },
+  {
+   "nombre": "c_hojas_lejos",
+   "grupo": "c",
+   "material": "hojas",
+   "vertices": 4296,
+   "caras": 3222,
+   "indice_bytes": 2,
+   "caja": [
+    [
+     -0.7667,
+     0.1631,
+     -0.6459
+    ],
+    [
+     0.6408,
+     1.6443,
+     0.6099
+    ]
+   ],
+   "bloques": {
+    "posicion": [
+     2173212,
+     51552
+    ],
+    "normal": [
+     2224764,
+     17184
+    ],
+    "uv": [
+     2241948,
+     17184
+    ],
+    "indice": [
+     2259132,
+     19332
+    ]
+   }
+  }
+ ]
+}
