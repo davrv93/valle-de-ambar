@@ -58,6 +58,10 @@ Para empezar a cambiar cosas, mira el inicio de `combate.js`: `TIPOS` define vid
 
 Al cargar, el juego mide el equipo y elige entre cuatro niveles de calidad. Para forzar uno, agrega a la dirección `?calidad=alta`, `media`, `baja` o `minima`. El avance se guarda en el navegador.
 
+## Licencia
+
+[MIT](LICENSE): puedes usar, modificar y publicar este juego, también con fines comerciales, si conservas el aviso de licencia. Lo de terceros mantiene la suya, indicada en los créditos.
+
 ## Créditos
 
 - Motor: three.js r169, licencia MIT (`vendor/LICENSE-three.txt`).
