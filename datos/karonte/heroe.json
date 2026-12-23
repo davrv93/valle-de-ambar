@@ -1,0 +1,225 @@
+{
+ "vertices": 29349,
+ "caras": 50584,
+ "altura": 1.75,
+ "textura": "heroe.jpg",
+ "binario": "heroe.bin",
+ "bloques": {
+  "posicion": [
+   0,
+   352188
+  ],
+  "normal": [
+   352188,
+   117396
+  ],
+  "uv": [
+   469584,
+   234792
+  ],
+  "hueso": [
+   704376,
+   117396
+  ],
+  "peso": [
+   821772,
+   117396
+  ],
+  "indice": [
+   939168,
+   607008
+  ]
+ },
+ "huesos": [
+  {
+   "nombre": "cadera",
+   "padre": -1,
+   "pos": [
+    0.0219,
+    0.9625,
+    0.0008
+   ]
+  },
+  {
+   "nombre": "columna",
+   "padre": 0,
+   "pos": [
+    0.0219,
+    1.085,
+    0.0089
+   ]
+  },
+  {
+   "nombre": "pecho",
+   "padre": 1,
+   "pos": [
+    0.0219,
+    1.26,
+    0.0105
+   ]
+  },
+  {
+   "nombre": "cabeza",
+   "padre": 2,
+   "pos": [
+    0.0219,
+    1.4962,
+    -0.0009
+   ]
+  },
+  {
+   "nombre": "hombro_i",
+   "padre": 2,
+   "pos": [
+    -0.1925,
+    1.4,
+    -0.0332
+   ]
+  },
+  {
+   "nombre": "codo_i",
+   "padre": 4,
+   "pos": [
+    -0.2398,
+    1.1228,
+    -0.097
+   ]
+  },
+  {
+   "nombre": "mano_i",
+   "padre": 5,
+   "pos": [
+    -0.2646,
+    0.8582,
+    -0.0308
+   ]
+  },
+  {
+   "nombre": "hombro_d",
+   "padre": 2,
+   "pos": [
+    0.189,
+    1.4,
+    0.0305
+   ]
+  },
+  {
+   "nombre": "codo_d",
+   "padre": 7,
+   "pos": [
+    0.2393,
+    1.1228,
+    0.0429
+   ]
+  },
+  {
+   "nombre": "mano_d",
+   "padre": 8,
+   "pos": [
+    0.2673,
+    0.8582,
+    0.1091
+   ]
+  },
+  {
+   "nombre": "muslo_i",
+   "padre": 0,
+   "pos": [
+    -0.0984,
+    0.91,
+    -0.0254
+   ]
+  },
+  {
+   "nombre": "rodilla_i",
+   "padre": 10,
+   "pos": [
+    -0.1384,
+    0.525,
+    -0.0376
+   ]
+  },
+  {
+   "nombre": "pie_i",
+   "padre": 11,
+   "pos": [
+    -0.1384,
+    0.1225,
+    -0.1245
+   ]
+  },
+  {
+   "nombre": "muslo_d",
+   "padre": 0,
+   "pos": [
+    0.1421,
+    0.91,
+    0.0338
+   ]
+  },
+  {
+   "nombre": "rodilla_d",
+   "padre": 13,
+   "pos": [
+    0.1822,
+    0.525,
+    0.0104
+   ]
+  },
+  {
+   "nombre": "pie_d",
+   "padre": 14,
+   "pos": [
+    0.1822,
+    0.1225,
+    -0.0218
+   ]
+  }
+ ],
+ "esqueleto": {
+  "lado_espada": 1,
+  "radio_brazo": [
+   0.032,
+   0.032
+  ],
+  "piernas_x": [
+   -0.079,
+   0.104
+  ],
+  "vertices_sueltos": [
+   865,
+   1503
+  ],
+  "vertices_espada": 1061
+ },
+ "silueta_iou": [
+  0.849,
+  0.849
+ ],
+ "texeles_con_foto": 0.318,
+ "ajuste_color": [
+  [
+   0.682,
+   0.082
+  ],
+  [
+   0.614,
+   0.069
+  ],
+  [
+   0.65,
+   0.07
+  ]
+ ],
+ "islas_uv": 136,
+ "tiempos": {
+  "cargar_y_fondo_s": 6.55,
+  "malla_s": 4.61,
+  "uv_s": 4.86,
+  "rasterizar_s": 0.92,
+  "color_triposr_s": 0.41,
+  "proyectar_s": 1.34,
+  "esqueleto_s": 0.12,
+  "total_s": 18.81
+ }
+}

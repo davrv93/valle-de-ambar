@@ -1,33 +1,33 @@
 {
- "vertices": 29051,
- "caras": 50130,
+ "vertices": 69556,
+ "caras": 90190,
  "altura": 1.75,
  "textura": "heroe.jpg",
  "binario": "heroe.bin",
  "bloques": {
   "posicion": [
    0,
-   348612
+   834672
   ],
   "normal": [
-   348612,
-   116204
+   834672,
+   278224
   ],
   "uv": [
-   464816,
-   232408
+   1112896,
+   556448
   ],
   "hueso": [
-   697224,
-   116204
+   1669344,
+   278224
   ],
   "peso": [
-   813428,
-   116204
+   1947568,
+   278224
   ],
   "indice": [
-   929632,
-   601560
+   2225792,
+   1082280
   ]
  },
  "huesos": [
@@ -35,191 +35,388 @@
    "nombre": "cadera",
    "padre": -1,
    "pos": [
-    -0.0038,
+    -0.0192,
     0.9625,
-    0.001
+    0.0883
    ]
   },
   {
    "nombre": "columna",
    "padre": 0,
    "pos": [
-    -0.0038,
+    -0.0192,
     1.085,
-    -0.0014
+    0.0692
    ]
   },
   {
    "nombre": "pecho",
    "padre": 1,
    "pos": [
-    -0.0038,
+    -0.0192,
     1.26,
-    -0.0245
+    0.0487
    ]
   },
   {
    "nombre": "cabeza",
    "padre": 2,
    "pos": [
-    -0.0038,
+    -0.0192,
     1.4962,
-    -0.0191
+    0.0348
    ]
   },
   {
    "nombre": "hombro_i",
    "padre": 2,
    "pos": [
-    -0.1804,
+    -0.2064,
     1.4,
-    -0.0544
+    0.0271
    ]
   },
   {
    "nombre": "codo_i",
    "padre": 4,
    "pos": [
-    -0.2575,
+    -0.2284,
     1.1228,
-    -0.0992
+    0.0
    ]
   },
   {
    "nombre": "mano_i",
    "padre": 5,
    "pos": [
-    -0.3119,
-    0.8582,
-    -0.042
+    -0.2772,
+    0.9196,
+    0.0399
    ]
   },
   {
    "nombre": "hombro_d",
    "padre": 2,
    "pos": [
-    0.1513,
+    0.1638,
     1.4,
-    -0.021
+    0.0406
    ]
   },
   {
    "nombre": "codo_d",
    "padre": 7,
    "pos": [
-    0.2172,
+    0.191,
     1.1228,
-    -0.0018
+    0.0067
    ]
   },
   {
    "nombre": "mano_d",
    "padre": 8,
    "pos": [
-    0.264,
-    0.8582,
-    0.0622
+    0.2305,
+    0.9199,
+    0.045
    ]
   },
   {
    "nombre": "muslo_i",
    "padre": 0,
    "pos": [
-    -0.138,
+    -0.1591,
     0.91,
-    -0.0042
+    0.079
    ]
   },
   {
    "nombre": "rodilla_i",
    "padre": 10,
    "pos": [
-    -0.1827,
+    -0.2057,
     0.525,
-    -0.0081
+    0.0521
    ]
   },
   {
    "nombre": "pie_i",
    "padre": 11,
    "pos": [
-    -0.1827,
+    -0.2057,
     0.1225,
-    -0.0228
+    -0.0185
    ]
   },
   {
    "nombre": "muslo_d",
    "padre": 0,
    "pos": [
-    0.1303,
+    0.1207,
     0.91,
-    0.0295
+    0.086
    ]
   },
   {
    "nombre": "rodilla_d",
    "padre": 13,
    "pos": [
-    0.1751,
+    0.1673,
     0.525,
-    0.0387
+    0.0936
    ]
   },
   {
    "nombre": "pie_d",
    "padre": 14,
    "pos": [
-    0.1751,
+    0.1673,
     0.1225,
-    0.1005
+    0.0574
    ]
   }
  ],
  "esqueleto": {
-  "lado_espada": 1,
+  "lado_espada": 0,
   "radio_brazo": [
    0.032,
    0.032
   ],
   "piernas_x": [
-   -0.104,
-   0.1
+   -0.118,
+   0.096
   ],
   "vertices_sueltos": [
-   566,
-   1925
+   1677,
+   3200
   ],
-  "vertices_espada": 1799
+  "vertices_espada": 0,
+  "cola_de_bufanda": {
+   "vertices": 714,
+   "hueco_cm": [
+    2.2,
+    7.9
+   ],
+   "avance_max_cm": 7.1,
+   "de_y": 1.03,
+   "a_y": 1.346
+  },
+  "sin_interior": {
+   "caras": 141486,
+   "a_la_vista": 74958,
+   "ocultas_que_miran_afuera": 16075,
+   "pared_interior_quitada": 50092,
+   "motas_quitadas": 1197,
+   "quedan": 90197
+  },
+  "por_material": [
+   {
+    "pieza": "tela que seguía al brazo",
+    "vertices": 867
+   },
+   {
+    "pieza": "corte brazo-cuerpo",
+    "i": {
+     "aristas_cortadas": 58,
+     "del_brazo": 3436,
+     "del_cuerpo": 4820
+    },
+    "d": {
+     "aristas_cortadas": 0,
+     "del_brazo": 3324,
+     "del_cuerpo": 4512
+    }
+   },
+   {
+    "pieza": "faldón",
+    "vertices": 13608
+   },
+   {
+    "pieza": "hombrera",
+    "lado": "i",
+    "vertices": 926,
+    "pesos": {
+     "pecho": 0.7,
+     "hombro_i": 0.3
+    }
+   },
+   {
+    "pieza": "rodillera",
+    "lado": "i",
+    "vertices": 722,
+    "pesos": {
+     "muslo_i": 0.5,
+     "rodilla_i": 0.5
+    }
+   },
+   {
+    "pieza": "hebilla",
+    "lado": "i",
+    "vertices": 103,
+    "pesos": {
+     "columna": 0.61,
+     "cadera": 0.39
+    }
+   },
+   {
+    "pieza": "rodillera",
+    "lado": "d",
+    "vertices": 665,
+    "pesos": {
+     "muslo_d": 0.5,
+     "rodilla_d": 0.5
+    }
+   },
+   {
+    "pieza": "hombrera",
+    "lado": "d",
+    "vertices": 942,
+    "pesos": {
+     "pecho": 0.7,
+     "hombro_d": 0.3
+    }
+   },
+   {
+    "pieza": "brazal",
+    "lado": "i",
+    "vertices": 1067,
+    "pesos": {
+     "codo_i": 1.0
+    }
+   },
+   {
+    "pieza": "puño",
+    "lado": "i",
+    "vertices": 1991,
+    "pesos": {
+     "mano_i": 1.0
+    },
+    "muneca_y": 0.92
+   },
+   {
+    "pieza": "brazal",
+    "lado": "d",
+    "vertices": 1084,
+    "pesos": {
+     "codo_d": 1.0
+    }
+   },
+   {
+    "pieza": "puño",
+    "lado": "d",
+    "vertices": 1892,
+    "pesos": {
+     "mano_d": 1.0
+    },
+    "muneca_y": 0.92
+   }
+  ],
+  "membranas_quitadas": 69,
+  "tapas": [
+   {
+    "aristas": 28,
+    "centro": [
+     -0.247,
+     0.799,
+     0.073
+    ],
+    "pesos": {
+     "mano_i": 1.0
+    }
+   },
+   {
+    "aristas": 24,
+    "centro": [
+     -0.243,
+     0.793,
+     0.074
+    ],
+    "pesos": {
+     "cadera": 0.68,
+     "muslo_i": 0.32
+    }
+   },
+   {
+    "aristas": 3,
+    "centro": [
+     0.11,
+     1.41,
+     -0.021
+    ],
+    "pesos": {
+     "pecho": 0.84,
+     "hombro_d": 0.16
+    }
+   },
+   {
+    "aristas": 4,
+    "centro": [
+     0.191,
+     1.33,
+     0.008
+    ],
+    "pesos": {
+     "pecho": 0.73,
+     "hombro_d": 0.26
+    }
+   },
+   {
+    "aristas": 3,
+    "centro": [
+     0.195,
+     1.33,
+     0.008
+    ],
+    "pesos": {
+     "pecho": 0.7,
+     "hombro_d": 0.3
+    }
+   }
+  ],
+  "muneca_subida": {
+   "i": [
+    0.0147,
+    0.0614,
+    -0.012
+   ],
+   "d": [
+    -0.012,
+    0.0617,
+    -0.0117
+   ]
+  }
  },
- "silueta_iou": [
-  0.865,
-  0.947
- ],
- "texeles_con_foto": 0.345,
- "ajuste_color": [
-  [
-   0.956,
-   0.052
-  ],
-  [
-   0.917,
-   0.048
-  ],
-  [
-   0.877,
-   0.06
+ "origen": {
+  "malla": "reposo_klein.glb",
+  "modelo": "TRELLIS.2 (trellis.cpp)",
+  "color": "klein proyectado"
+ },
+ "cabeza": {
+  "cabeza_v3": {
+   "tope": 1.75,
+   "bufanda": 1.465,
+   "bufanda_alta": 1.564,
+   "ancho": 0.1958,
+   "y_ancha": 1.642,
+   "cx": -0.0223,
+   "cz": 0.0648
+  },
+  "cuerpo_nuevo": {
+   "tope": 1.75,
+   "bufanda": 1.4901,
+   "bufanda_alta": 1.5768,
+   "ancho": 0.2055,
+   "y_ancha": 1.651,
+   "cx": -0.0036,
+   "cz": -0.0119
+  },
+  "ancho_cabeza_nueva_sobre_v3": 1.05,
+  "movido_xz": [
+   -0.0187,
+   0.0767
   ]
- ],
- "islas_uv": 119,
+ },
  "tiempos": {
-  "cargar_y_fondo_s": 4.99,
-  "malla_s": 4.13,
-  "uv_s": 5.61,
-  "rasterizar_s": 0.94,
-  "color_triposr_s": 0.41,
-  "proyectar_s": 1.32,
-  "esqueleto_s": 0.1,
-  "total_s": 17.52
+  "total_s": 11.06
  }
 }

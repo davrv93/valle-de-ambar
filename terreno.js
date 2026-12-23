@@ -60,9 +60,46 @@ const SENDEROS = [
 ];
 const VADO = [[-28, -112], [-37, -155], [-47, -206], [-62, -262]];             // banco de arena que lleva a la isla
 
+// Dos lugares comparten las mismas lomas: el Valle de Ámbar, dorado y seco, y la Laguna de Colores, donde
+// el agua llega casi hasta la primera piedra y hay islas a las que se llega nadando.
+const LUGARES = {
+  valle: { hitos: HITOS, inicio: INICIO, senderos: SENDEROS, vado: VADO, lago: 0, semilla: 20261221,
+    islas: [{ x: -70, z: -292, r: 62, arboles: [[-80, -284, 3.6, 0], [-60, -301, 4.2, 1], [-86, -302, 3.1, 2], [-55, -282, 2.8, 0]], rocas: [[-92, -290, 1.5], [-49, -296, 1.1], [-73, -314, 1.8]] }] },
+  laguna: {
+    hitos: [
+      { id: 'origen',   nombre: 'Piedra de la Playa',      x: 9,    z: 22 },
+      { id: 'mirador',  nombre: 'Piedra del Mirador',      x: 150,  z: 110 },
+      { id: 'arco',     nombre: 'Piedra del Arco',         x: -172, z: -34 },
+      { id: 'isla',     nombre: 'Piedra de la Isla Grande', x: 12,  z: -150 },
+      { id: 'arboleda', nombre: 'Piedra de la Arboleda',   x: 38,   z: 258 },
+      { id: 'cumbre',   nombre: 'Piedra de la Cumbre',     x: -300, z: 210 },
+      { id: 'orilla',   nombre: 'Piedra del Coral',        x: 296,  z: 22 },
+    ],
+    inicio: { x: 0, z: 46, rumbo: Math.PI },
+    senderos: [
+      [[2, 80], [0, 46], [9, 22]],
+      [[9, 22], [50, 52], [100, 82], [146, 107]],
+      [[9, 22], [-55, 16], [-115, -12], [-168, -30]],
+      [[146, 107], [142, 172], [96, 226], [42, 254]],
+      [[42, 254], [-50, 272], [-160, 252], [-236, 226], [-296, 208]],
+      [[146, 107], [205, 64], [254, 36], [296, 22]],
+      [[42, 254], [112, 292], [176, 314], [242, 320]],
+      [[-168, -30], [-226, 58], [-276, 140], [-296, 208]],
+    ],
+    vado: [], lago: 92, semilla: 5150,
+    islas: [
+      { x: 12, z: -150, r: 64, arboles: [[0, -140, 3.4, 1], [24, -160, 3.9, 0], [-4, -164, 3.0, 2], [28, -138, 2.9, 1]], rocas: [[-6, -146, 1.3], [22, -170, 1.0]] },
+      { x: -62, z: -78, r: 34, arboles: [[-64, -76, 3.2, 0], [-56, -84, 2.6, 2]], rocas: [[-70, -82, 0.9]] },
+      { x: 78, z: -64, r: 30, arboles: [[80, -62, 3.0, 1]], rocas: [[74, -70, 1.1]] },
+      { x: -150, z: -190, r: 44, arboles: [[-152, -186, 3.6, 0], [-140, -196, 3.1, 1]], rocas: [] },
+      { x: 150, z: -170, r: 40, arboles: [[148, -168, 3.3, 2], [158, -176, 2.8, 0]], rocas: [[142, -164, 1.2]] },
+    ] },
+};
+
 // `aMedio` y `deMedio` convierten un número a media precisión y de vuelta (los da three.js).
-export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
-  const ruido = crearRuido(20261221), ruidoB = crearRuido(77123), azar = crearAzar(4401977);
+export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio, lugar = 'valle' }) {
+  const L = LUGARES[lugar] || LUGARES.valle, INICIO = L.inicio, VADO = L.vado, SENDEROS = L.senderos;
+  const ruido = crearRuido(L.semilla), ruidoB = crearRuido(77123), azar = crearAzar(4401977);
   const fbm = (x, y, octavas) => {
     let suma = 0, amp = 0.5, total = 0;
     for (let i = 0; i < octavas; i++) { suma += amp * ruido(x, y); total += amp; x = x * 2.03 + 17.1; y = y * 2.03 - 9.4; amp *= 0.5; }
@@ -70,7 +107,7 @@ export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
   };
   // Loma de cima plana: sube suave, sin pendientes que el personaje no pueda caminar.
   const mesa = (x, z, cx, cz, alto, radio) => alto * (1 - suavizar(0.1, 1, Math.hypot(x - cx, z - cz) / radio));
-  const orilla = x => -150 + 42 * Math.sin(x / 130 + 0.6) + 20 * Math.sin(x / 47 + 1.3);
+  const orilla = x => L.lago - 150 + 42 * Math.sin(x / 130 + 0.6) + 20 * Math.sin(x / 47 + 1.3);
   const aSegmento = (x, z, ax, az, bx, bz) => {
     const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - ax - dx * t, z - az - dz * t);
@@ -88,7 +125,7 @@ export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
     const playa = Math.max(-9, s * 0.055) + (s > 0 ? 0.25 * ruidoB(x / 31 + 9, z / 31) * Math.min(1, s / 20) : 0);
     let h = mezclar(playa, t, suavizar(0, 78, s));
     // La isla y el banco de arena por el que se llega a pie, con el agua a la pantorrilla.
-    h = Math.max(h, -9 + 13.6 * (1 - suavizar(0.08, 1, Math.hypot(x + 70, z + 292) / 62)));
+    for (const i of L.islas) h = Math.max(h, -9 + 13.6 * (1 - suavizar(0.08, 1, Math.hypot(x - i.x, z - i.z) / i.r)));
     for (let i = 0; i + 1 < VADO.length; i++) {
       const d = aSegmento(x, z, VADO[i][0], VADO[i][1], VADO[i + 1][0], VADO[i + 1][1]);
       if (d < 16) h = Math.max(h, -0.42 - 0.035 * d * d + 0.05 * ruidoB(x / 3, z / 3));
@@ -146,7 +183,7 @@ export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
   const aSendero = (x, z) => lejos[texel(x, z)];
 
   // ---------------- piedras, rocas, árboles y arbustos ----------------
-  const hitos = HITOS.map(h => ({ ...h, y: altura(h.x, h.z) }));
+  const hitos = L.hitos.map(h => ({ ...h, y: altura(h.x, h.z) }));
   const aHito = (x, z) => { let d = 1e9; for (const h of hitos) d = Math.min(d, Math.hypot(x - h.x, z - h.z)); return d; };
   const entre = (a, b) => a + (b - a) * azar();
   const objetos = { penon: [], roca: [[], [], [], [], [], []], arbol: [[], [], []], arbusto: [[], [], []] };
@@ -199,18 +236,20 @@ export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
     choques.push({ x, z, r: 0.14 * s });
     sombras.push({ x, z, alto: [2.3, 2.0, 1.66][tipo] * s, radio: 0.72 * s, fuerza: 0.62, copa: true });
   }
-  // La isla tiene sus propios árboles y rocas, para que se la reconozca desde la orilla.
-  for (const [x, z, s, tipo] of [[-80, -284, 3.6, 0], [-60, -301, 4.2, 1], [-86, -302, 3.1, 2], [-55, -282, 2.8, 0]]) {
-    const y = altura(x, z);
-    objetos.arbol[tipo].push({ x, y: y - 0.06 * s, z, s, ry: entre(0, 6.28), rx: 0, rz: 0 });
-    choques.push({ x, z, r: 0.14 * s });
-    sombras.push({ x, z, alto: [2.3, 2.0, 1.66][tipo] * s, radio: 0.72 * s, fuerza: 0.62, copa: true });
-  }
-  for (const [x, z, s] of [[-92, -290, 1.5], [-49, -296, 1.1], [-73, -314, 1.8]]) {
-    const y = altura(x, z);
-    objetos.penon.push({ x, y: y - 0.22 * s, z, sx: s, sy: s, sz: s, rx: entre(-0.15, 0.15), ry: entre(0, 6.28), rz: entre(-0.15, 0.15) });
-    choques.push({ x, z, r: 1.15 * s, tope: y + 1.3 * s });
-    sombras.push({ x, z, alto: 1.25 * s, radio: 1.2 * s, fuerza: 0.95 });
+  // Cada isla tiene sus propios árboles y rocas, para que se la reconozca desde la orilla.
+  for (const isla of L.islas) {
+    for (const [x, z, s, tipo] of isla.arboles) {
+      const y = altura(x, z);
+      objetos.arbol[tipo].push({ x, y: y - 0.06 * s, z, s, ry: entre(0, 6.28), rx: 0, rz: 0 });
+      choques.push({ x, z, r: 0.14 * s });
+      sombras.push({ x, z, alto: [2.3, 2.0, 1.66][tipo] * s, radio: 0.72 * s, fuerza: 0.62, copa: true });
+    }
+    for (const [x, z, s] of isla.rocas) {
+      const y = altura(x, z);
+      objetos.penon.push({ x, y: y - 0.22 * s, z, sx: s, sy: s, sz: s, rx: entre(-0.15, 0.15), ry: entre(0, 6.28), rz: entre(-0.15, 0.15) });
+      choques.push({ x, z, r: 1.15 * s, tope: y + 1.3 * s });
+      sombras.push({ x, z, alto: 1.25 * s, radio: 1.2 * s, fuerza: 0.95 });
+    }
   }
   // Arbustos y rocas chicas: por todas partes, más junto a las arboledas y en las laderas.
   for (let cz = -150; cz < 490; cz += 7) for (let cx = -490; cx < 490; cx += 7) {
@@ -284,6 +323,6 @@ export function crearMundo({ solX, solZ, tanSol, aMedio, deMedio }) {
   }
   const enMapa = canal => (x, z) => mapa[texel(x, z) * 4 + canal] / 255;
 
-  return { alturas, medio, mapa, altura, pendiente, hitos, objetos, senderos, choquesCerca,
+  return { alturas, medio, mapa, altura, pendiente, hitos, objetos, senderos, choquesCerca, inicio: INICIO, lugar: L === LUGARES.laguna ? 'laguna' : 'valle',
     aSendero, desnudo: enMapa(1), luzSol: enMapa(2), total: { choques: choques.length, sombras: sombras.length } };
 }
