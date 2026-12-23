@@ -11,11 +11,19 @@ export function activarDQ(malla) {
   const dq = { uDQr: { value: Array.from({ length: n }, () => new THREE.Vector4(0, 0, 0, 1)) }, uDQd: { value: Array.from({ length: n }, () => new THREE.Vector4()) }, n };
   malla.material.userData.dq = dq;
   const L = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  // q y −q son el mismo giro, pero al mezclarlos no da igual cuál se use. El signo se decide aquí, hueso a
+  // hueso: cada uno en el hemisferio de su padre, de la raíz hacia las puntas. Así la mezcla de un vértice
+  // sigue el camino que hizo el esqueleto. Decidirlo en el vértice (cada hueso contra el primero de la
+  // lista) falla en cuanto dos de sus huesos distan más de 180°: con el brazo levantado 113° y el codo
+  // doblado 77°, la piel que reparte entre pecho y antebrazo daba la vuelta por el otro lado y el brazo se
+  // abría en picos (634 cm² de piel estirada frente a 277, medido).
+  const { bones } = malla.skeleton, padre = bones.map(h => bones.indexOf(h.parent));
+  const orden = []; { const visto = new Set(), entra = i => { if (visto.has(i)) return; if (padre[i] >= 0) entra(padre[i]); visto.add(i); orden.push(i); }; bones.forEach((_, i) => entra(i)); }
   const anterior = malla.onBeforeRender;
   malla.onBeforeRender = function (...args) {
     anterior?.apply(this, args);
-    const { bones, boneInverses } = malla.skeleton;
-    for (let i = 0; i < n; i++) {
+    const { boneInverses } = malla.skeleton;
+    for (const i of orden) {
       // transformación del hueso en el espacio de la malla: bindInv · mundo · inversa de reposo · bind
       L.multiplyMatrices(malla.bindMatrixInverse, bones[i].matrixWorld).multiply(boneInverses[i]).multiply(malla.bindMatrix);
       L.decompose(p, q, s);
@@ -23,6 +31,7 @@ export function activarDQ(malla) {
       r.set(q.x, q.y, q.z, q.w);
       // parte dual = ½ · (t, 0) · q
       d.set(0.5 * (p.x * q.w + p.y * q.z - p.z * q.y), 0.5 * (-p.x * q.z + p.y * q.w + p.z * q.x), 0.5 * (p.x * q.y - p.y * q.x + p.z * q.w), -0.5 * (p.x * q.x + p.y * q.y + p.z * q.z));
+      if (padre[i] >= 0 && r.dot(dq.uDQr.value[padre[i]]) < 0) { r.negate(); d.negate(); }
     }
   };
   return dq;
@@ -39,10 +48,9 @@ export function parcheDQ(sh, dq) {
       vec4 dqR1 = uDQr[int(skinIndex.y)], dqD1 = uDQd[int(skinIndex.y)];
       vec4 dqR2 = uDQr[int(skinIndex.z)], dqD2 = uDQd[int(skinIndex.z)];
       vec4 dqR3 = uDQr[int(skinIndex.w)], dqD3 = uDQd[int(skinIndex.w)];
-      // mismo hemisferio que el primero, si no la mezcla toma el camino largo
-      float dqS1 = dot(dqR0, dqR1) < 0.0 ? -1.0 : 1.0, dqS2 = dot(dqR0, dqR2) < 0.0 ? -1.0 : 1.0, dqS3 = dot(dqR0, dqR3) < 0.0 ? -1.0 : 1.0;
-      vec4 dqR = skinWeight.x * dqR0 + skinWeight.y * dqS1 * dqR1 + skinWeight.z * dqS2 * dqR2 + skinWeight.w * dqS3 * dqR3;
-      vec4 dqD = skinWeight.x * dqD0 + skinWeight.y * dqS1 * dqD1 + skinWeight.z * dqS2 * dqD2 + skinWeight.w * dqS3 * dqD3;
+      // los signos ya vienen puestos de activarDQ (cada hueso en el hemisferio de su padre)
+      vec4 dqR = skinWeight.x * dqR0 + skinWeight.y * dqR1 + skinWeight.z * dqR2 + skinWeight.w * dqR3;
+      vec4 dqD = skinWeight.x * dqD0 + skinWeight.y * dqD1 + skinWeight.z * dqD2 + skinWeight.w * dqD3;
       float dqN = length(dqR); dqR /= dqN; dqD /= dqN;
       objectNormal += 2.0 * cross(dqR.xyz, cross(dqR.xyz, objectNormal) + dqR.w * objectNormal);
       #ifdef USE_TANGENT

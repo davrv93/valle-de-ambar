@@ -1431,8 +1431,10 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
       punto.x += adelX * q.z; punto.z += adelZ * q.z; punto.y = heroe.position.y + q.y;
       raiz.worldToLocal(punto).sub(g.muslo.position);
       alcanzarPie(g, punto.y, punto.z, ikPie);
-      // de pie manda la pose de reposo (y el agache de caer); andando, la zancada
-      g.muslo.rotation.x = anda * ikPie.muslo - (1 - anda) * 0.35 * agache;
+      // de pie manda la pose de reposo (y el agache de caer); andando, la zancada. El giro (y) y la apertura (z)
+      // vuelven a cero en cada cuadro: el tajo le suma al muslo el giro que la cadera hace de más, y si nadie
+      // lo borra se acumula —56° por golpe— y las piernas quedan torcidas para el resto de la partida.
+      g.muslo.rotation.set(anda * ikPie.muslo - (1 - anda) * 0.35 * agache, 0, 0);
       g.rodilla.rotation.x = anda * ikPie.rodilla + (1 - anda) * 0.7 * agache;
       g.pie.rotation.x = anda * ((1 - q.suelto) * (q.fi - (inclinado + ikPie.muslo + ikPie.rodilla)) + q.suelto * q.alfa);
     }

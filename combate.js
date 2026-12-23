@@ -61,17 +61,21 @@ const VERSOS = [
   'Las siete cuerdas han vuelto. La Gran Sordina espera en el Mirador.',
 ];
 // Golpes de espada: [segundo, mano, dirección de la hoja, giro del torso, inclinación]. x es la izquierda del héroe.
+// polo: hacia dónde apunta el codo. Las poses están medidas contra la malla (piel del brazo estirada más de
+// 1,5 veces, en cm²): levantar el brazo de lado la estira el triple que levantarlo hacia delante, y por encima
+// de 110° se dispara. Por eso el codo va abajo en los tajos de lado y adelante en el de arriba, y la mano no
+// sube de la frente: antes llegaba a 1,96 m con el brazo a 175° (1.727 cm² estirados; ahora 237).
 // Cuánta cintura y espalda pone el héroe al golpear: 0 = como antes, 1 = la cadena cinética entera (?flex= para comparar).
 const FLEX = +(new URLSearchParams(location.search).get('flex') ?? 1);
 const GOLPES = [
-  { dura: 0.50, activo: [0.13, 0.31], sigue: 0.27, dano: 1, eje: 'y', cuadros: [
-    [0.11, [0.46, 1.38, -0.12], [0.62, 0.70, -0.40], 0.65, 0.02], [0.21, [0.10, 1.14, 0.62], [0.10, 0.05, 1], 0, 0.14],
+  { dura: 0.50, activo: [0.13, 0.31], sigue: 0.27, dano: 1, eje: 'y', polo: [0.2, -1, 0], cuadros: [
+    [0.11, [0.44, 1.26, -0.10], [0.62, 0.70, -0.40], 0.65, 0.02], [0.21, [0.10, 1.14, 0.62], [0.10, 0.05, 1], 0, 0.14],
     [0.30, [-0.36, 0.98, 0.34], [-0.92, -0.28, 0.25], -0.65, 0.16], [0.42, [-0.36, 0.96, 0.26], [-0.90, -0.40, -0.10], -0.55, 0.10]] },
-  { dura: 0.50, activo: [0.10, 0.28], sigue: 0.25, dano: 1, eje: 'y', cuadros: [
+  { dura: 0.50, activo: [0.10, 0.28], sigue: 0.25, dano: 1, eje: 'y', polo: [0.2, -1, 0], cuadros: [
     [0.08, [-0.36, 0.94, 0.26], [-0.90, -0.42, -0.05], -0.72, 0.10], [0.18, [0.08, 1.16, 0.62], [0.05, 0.12, 1], 0, 0.12],
     [0.27, [0.50, 1.40, 0.18], [0.86, 0.48, 0.05], 0.62, 0.02], [0.40, [0.52, 1.36, 0.05], [0.70, 0.66, -0.25], 0.50, 0.0]] },
-  { dura: 0.78, activo: [0.24, 0.42], sigue: 0.60, dano: 2, eje: 'x', cuadros: [
-    [0.20, [0.10, 1.96, -0.02], [0.02, 0.45, -0.88], 0.20, -0.16], [0.30, [0.06, 1.40, 0.60], [0, 0.55, 0.85], 0.02, 0.18],
+  { dura: 0.78, activo: [0.24, 0.42], sigue: 0.60, dano: 2, eje: 'x', polo: [0.25, -0.8, 0.55], cuadros: [
+    [0.20, [0.20, 1.58, 0.28], [0.02, 0.60, -0.80], 0.20, -0.16], [0.30, [0.06, 1.40, 0.60], [0, 0.55, 0.85], 0.02, 0.18],
     [0.38, [0.02, 0.86, 0.56], [0, -0.42, 0.92], -0.05, 0.42], [0.60, [0.02, 0.84, 0.54], [0, -0.45, 0.90], -0.05, 0.36]] },
 ];
 
@@ -537,11 +541,13 @@ export function crearCombate(c) {
     baseDe(D, R, q3).multiply(qLocalInv);
     manoEspada.parent.getWorldQuaternion(q1); q3.premultiply(q1.invert()); manoEspada.quaternion.slerp(q3, peso); manoEspada.updateMatrixWorld(true);
   }
-  const P0 = [0.30, 0.90, 0.10], D0 = [0.22, -0.82, 0.45];
+  const P0 = [0.30, 0.90, 0.10], D0 = [0.22, -0.82, 0.45], POLO = [0.7, -0.6, -0.4];   // POLO: hacia dónde apunta el codo si el golpe no dice otra cosa
   const mM = V(), mD = V(), polo = V(), REF = { y: V(0, 1, 0), x: V(1, 0, 0) };
+  // De dónde parte el golpe en curso: del reposo (P0, D0) o, si viene encadenado, de donde iba el anterior.
+  const parte = { m: V(...P0), d: V(...D0), giro: 0, inclina: 0 };
   function cuadro(G, t) {
     const l = G.cuadros; let i = 0; while (i < l.length && t > l[i][0]) i++;
-    if (i === 0) { const f = suavizar(0, 1, t / l[0][0]); mM.set(...P0).lerp(a1.set(...l[0][1]), f); mD.set(...D0).lerp(a1.set(...l[0][2]), f).normalize(); return [l[0][3] * f, l[0][4] * f]; }
+    if (i === 0) { const f = suavizar(0, 1, t / l[0][0]); mM.copy(parte.m).lerp(a1.set(...l[0][1]), f); mD.copy(parte.d).lerp(a1.set(...l[0][2]), f).normalize(); return [parte.giro + (l[0][3] - parte.giro) * f, parte.inclina + (l[0][4] - parte.inclina) * f]; }
     if (i === l.length) { mM.set(...l.at(-1)[1]); mD.set(...l.at(-1)[2]).normalize(); return [l.at(-1)[3], l.at(-1)[4]]; }
     const A = l[i - 1], B = l[i], f = (t - A[0]) / (B[0] - A[0]);
     mM.set(...A[1]).lerp(a1.set(...B[1]), f); mD.set(...A[2]).normalize().lerp(a1.set(...B[2]).normalize(), f).normalize();
@@ -550,16 +556,18 @@ export function crearCombate(c) {
 
   const local = V();
   function pose(dt) {
-    const G = C.golpe, cine = C.cine;
+    // Al acabar el golpe su peso (C.gana) aún no ha llegado a cero: el brazo sigue en la última pose mientras se
+    // apaga. Si se soltara en cuanto C.golpe queda vacío, la mano saltaría de golpe (22 cm medidos) a la marcha.
+    const G = C.golpe || (C.gana > 0.01 ? C.ultimo : null), cine = C.cine, tG = C.golpe ? C.tg : G ? G.dura : 0;
     let meta = 0;
-    if (G) meta = C.tg < G.dura - 0.14 ? 1 : acotar((G.dura - C.tg) / 0.14, 0, 1);
+    if (C.golpe) meta = C.tg < G.dura - 0.14 ? 1 : acotar((G.dura - C.tg) / 0.14, 0, 1);
     C.gana += (meta - C.gana) * (1 - Math.exp(-dt * (meta > C.gana ? 38 : 16)));
     if (G && C.gana > 0.01) {
-      const [giro, inclina] = cuadro(G, C.tg), g = C.gana;
+      const [giro, inclina] = cuadro(G, tG), g = C.gana;
       // Cadena cinética: la cadera arranca primero, la cintura la sigue, el pecho y el brazo llegan al final y el
       // cuello compensa para que la mirada quede fija en el blanco. Cada eslabón lee el mismo golpe un poco adelantado.
-      const [gR, iR] = cuadro(G, Math.min(G.dura, C.tg + 0.075 + 0.03 * FLEX)), [gC, iC] = cuadro(G, Math.min(G.dura, C.tg + 0.04 + 0.015 * FLEX));
-      cuadro(G, C.tg);                                                   // deja mM y mD en el instante actual para el brazo
+      const [gR, iR] = cuadro(G, Math.min(G.dura, tG + 0.075 + 0.03 * FLEX)), [gC, iC] = cuadro(G, Math.min(G.dura, tG + 0.04 + 0.015 * FLEX));
+      cuadro(G, tG);                                                     // deja mM y mD en el instante actual para el brazo
       // Cuánto pone cada eslabón. Con FLEX = 1 el tronco gira 51° entre cadera y hombros (antes 38°), se dobla de
       // lado hacia el tajo (13°, antes 6°) y se arquea más al cargar y al descargar el golpe de arriba abajo.
       const kR = 0.22 + 0.10 * FLEX, kC = 0.30 + 0.14 * FLEX, kP = 0.50 + 0.10 * FLEX;          // giro: cadera, cintura, pecho
@@ -573,7 +581,7 @@ export function crearCombate(c) {
       H.cabeza.rotation.y -= (gR * kR + gC * kC + giro * kP) * 0.85 * g; H.cabeza.rotation.x -= (iR * xR + iC * xC + inclina * xP) * 0.7 * g;
       H.cabeza.rotation.z += (gC * zC + giro * zP) * 0.6 * g;
       raiz.updateMatrixWorld(true);
-      brazo(H.hombro_d, H.codo_d, H.mano_d, mM, polo.set(0.7, -0.6, -0.4), g);
+      brazo(H.hombro_d, H.codo_d, H.mano_d, mM, polo.set(...(G.polo || POLO)), g);
       orientarHoja(mD, REF[G.eje], g);
       brazo(H.hombro_i, H.codo_i, H.mano_i, a3.set(-0.36 - 0.1 * giro, 1.10, -0.02 + 0.2 * giro).clone(), V(-0.7, -0.5, -0.5), 0.75 * g);
     }
@@ -637,7 +645,13 @@ export function crearCombate(c) {
   }
   const otraCercana = menos => enemigos.filter(e => e !== menos && despierta(e) && Math.hypot(e.x - J.x, e.z - J.z) < 18).sort((a, b) => Math.hypot(a.x - J.x, a.z - J.z) - Math.hypot(b.x - J.x, b.z - J.z))[0] || null;
   function empezarGolpe(paso) {
-    C.paso = paso; C.golpe = GOLPES[paso]; C.tg = 0; C.tocadas.clear(); C.pide = 0; C.sinPelea = 0;
+    // El golpe nuevo sigue desde donde iban la mano, la hoja y el torso del anterior (encadenado, o si aún se
+    // estaba apagando). Antes partía siempre del reposo: la mano saltaba 55 cm en un cuadro (medido) y, camino
+    // del tajo de arriba, pasaba por el hombro con el codo cerrado del todo.
+    const antes = C.golpe || (C.gana > 0.01 ? C.ultimo : null);
+    if (antes) { const [giro, inclina] = cuadro(antes, C.golpe ? C.tg : antes.dura); parte.m.copy(mM); parte.d.copy(mD); parte.giro = giro; parte.inclina = inclina; }
+    else { parte.m.set(...P0); parte.d.set(...D0); parte.giro = 0; parte.inclina = 0; }
+    C.paso = paso; C.golpe = C.ultimo = GOLPES[paso]; C.tg = 0; C.tocadas.clear(); C.pide = 0; C.sinPelea = 0;
     if (C.quiere !== null && C.quiere !== undefined) J.rumbo += envolver(C.quiere - J.rumbo) * 0.8;
     C.obj = C.fija && Math.hypot(C.fija.x - J.x, C.fija.z - J.z) < 7 && C.quiere === null ? C.fija : blanco(5.2); C.aire = !J.enSuelo;
     if (C.obj) J.rumbo = Math.atan2(C.obj.x - J.x, C.obj.z - J.z);
