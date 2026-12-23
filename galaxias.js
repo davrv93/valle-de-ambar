@@ -33,6 +33,7 @@ export function crearGalaxias({ escena, J, combate, chispas, comun, sonido }) {
   const disparos = [];
   const geoTiro = new THREE.SphereGeometry(0.11, 10, 8);
   const matTiro = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.6, 3.2), fog: false });
+  const pecho = new THREE.Vector3();                                 // a dónde apuntan los disparos; se reusa cada cuadro
 
   function lanzar(n = 5, { radio = 16, alto = 4, desde = null } = {}) {
     const base = desde ?? J.rumbo;
@@ -91,7 +92,7 @@ export function crearGalaxias({ escena, J, combate, chispas, comun, sonido }) {
       const p = disparos[i]; p.t += dt;
       p.o.position.addScaledVector(p.v, dt);
       chispas.soltar(p.o.position.x, p.o.position.y, p.o.position.z, 1, { fuerza: 0.12, abre: 0.3, sube: 0.2, vida: 0.4 });
-      const d = p.o.position.distanceTo(new THREE.Vector3(J.x, J.y + 1.1, J.z));
+      const d = p.o.position.distanceTo(pecho.set(J.x, J.y + 1.1, J.z));
       if (d < 0.8 || p.t > 2.5) {
         if (d < 0.8) combate.recibir(5, p.o.position.x, p.o.position.z);
         combate.explotar(p.o.position.x, p.o.position.y, p.o.position.z, { col: [2.2, 2.4, 3.4], r: 0.5, dura: 0.3, ecos: false });

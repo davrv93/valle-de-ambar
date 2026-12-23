@@ -53,11 +53,11 @@ const CALMA = 4.5;                                                   // segundos
 const VUELVEN = 70, LEJOS_PARA_VOLVER = 34;
 const VERSOS = [
   'Clave no nació espada. Fue un arpa, y el valle cantaba con ella.',
-  'Cuando llegó la Gran Sordina, sus siete cuerdas se escondieron en la piedra.',
+  'La tocaban dos. Aprendían juntos, y todo el valle con ellos.',
+  'Un día, uno quiso sonar solo. Su nota se torció y nadie dijo nada.',
+  'Ese silencio se volvió piedra. Así nacieron las Sordinas.',
   'Sin cuerdas, el arpa se cerró sobre sí misma. Por eso parece una hoja.',
-  'Clave no corta: hace sonar lo que toca.',
-  'Una clave abre lo cerrado. También dice dónde empieza la música.',
-  'Quien la lleva no pelea por ganar, sino por devolver.',
+  'Clave no corta: hace sonar lo que toca. Quien la lleva, devuelve.',
   'Las siete cuerdas han vuelto. La Gran Sordina espera en el Mirador.',
 ];
 // Golpes de espada: [segundo, mano, dirección de la hoja, giro del torso, inclinación]. x es la izquierda del héroe.
@@ -390,7 +390,7 @@ export function crearCombate(c) {
     let cerca = 0;
     for (const e of enemigos) if (vivas(e) && Math.hypot(e.x - J.x, e.z - J.z) < 13) cerca++;
     const enJefe = jefe && vivas(jefe) && Math.hypot(jefe.x - J.x, jefe.z - J.z) < 40;
-    if (cerca >= 3 || enJefe || C.cine || C.caido > 0) { calma = 0; return; }
+    if (cerca >= 3 || enJefe || C.cine || C.caido > 0 || (c.modo && c.modo.sinEmboscadas)) { calma = 0; return; }
     calma += dt;
     if (calma < (C.venci ? CALMA * 3 : CALMA)) return;
     calma = 0;
@@ -409,6 +409,7 @@ export function crearCombate(c) {
     if (jefe || C.venci) return;
     const h = hitos.find(k => k.id === 'mirador');
     jefe = nueva('gran', h.x - 1, h.z + 13, 'jefe'); jefe.rumbo = Math.PI;
+    if (c.eventos) c.eventos.emitir('jefe-llamado', { jefe });
   }
 
   const vivas = e => e.estado !== 'rota' && e.estado !== 'fin';
@@ -432,6 +433,7 @@ export function crearCombate(c) {
   }
   function romper(e) {
     e.estado = 'rota'; e.t = 0; e.atada = 0;
+    if (c.eventos) c.eventos.emitir('roto', { e });
     if (e.T.forma) {                                                  // la música no se rompe en piedras: estalla en luz y notas
       e.restos = []; sonido.romper(0.7); sonido.estrella();
       explotar(e.x, e.y + e.alza + 0.9 * e.esc + (e.T.forma === 'estrella' ? 1.0 : 0), e.z, { col: e.T.forma === 'estrella' ? [1.4, 2.0, 3.6] : COLORES[Math.floor(e.semilla) % COLORES.length].map(v => v * 3), r: 1.5 * e.esc, rompe: 2 });
@@ -447,7 +449,7 @@ export function crearCombate(c) {
     chispas.soltar(e.x, e.y + e.alza + 1.1 * e.esc, e.z, e.tipo === 'gran' ? 120 : 34, { fuerza: 0.34, abre: 6, sube: 4, vida: 0.9, radio: 0.4 });
     polvo.soltar(e.x, e.y + 0.3, e.z, 14, { fuerza: 1.5 * e.esc, abre: 2.4, sube: 0.8, radio: 0.4 });
     for (let i = 0; i < e.T.notas; i++) soltarNota(e.x, e.y + e.alza + 1.1 * e.esc, e.z);
-    if (e.tipo === 'gran') { C.venci = true; el('jefe').classList.remove('visto'); setTimeout(() => iniciarCine('cancion'), 1700); c.guardar(); }
+    if (e.tipo === 'gran') { C.venci = true; el('jefe').classList.remove('visto'); if (c.eventos) c.eventos.emitir('jefe-vencido', { e }); else setTimeout(() => iniciarCine('cancion'), 1700); c.guardar(); }   // lo que sigue lo decide rival.js
     else if (e.grupo && !e.grupo.startsWith('suelto') && quedan(e.grupo) === 0) c.avisar('Piedra libre', 'Tócala para recuperar una cuerda', 3.5);
   }
 
@@ -639,6 +641,10 @@ export function crearCombate(c) {
     if (C.quiere !== null && C.quiere !== undefined) J.rumbo += envolver(C.quiere - J.rumbo) * 0.8;
     C.obj = C.fija && Math.hypot(C.fija.x - J.x, C.fija.z - J.z) < 7 && C.quiere === null ? C.fija : blanco(5.2); C.aire = !J.enSuelo;
     if (C.obj) J.rumbo = Math.atan2(C.obj.x - J.x, C.obj.z - J.z);
+    else if (c.modo && c.modo.blanco) {                               // un rival que no está entre las Sordinas (Karonte): el tajo lo encara
+      const b = c.modo.blanco(), bx = b ? b.x - J.x : 0, bz = b ? b.z - J.z : 0;
+      if (b && Math.hypot(bx, bz) < 6 && Math.abs(envolver(Math.atan2(bx, bz) - (C.quiere ?? J.rumbo))) < 1.5) J.rumbo = Math.atan2(bx, bz);
+    }
     sonido.tajo(paso); if (paso === 2) { C.tGrito = 0.55; sonido.grito(); }
     C.picado = false;
     if (C.aire) {                                                     // en el aire: tajo, giro completo y picado
@@ -657,6 +663,7 @@ export function crearCombate(c) {
   const cercanas = (r, cono = 9) => enemigos.filter(e => vivas(e) && Math.hypot(e.x - J.x, e.z - J.z) < r && Math.abs(envolver(Math.atan2(e.x - J.x, e.z - J.z) - J.rumbo)) < cono).sort((a, b) => Math.hypot(a.x - J.x, a.z - J.z) - Math.hypot(b.x - J.x, b.z - J.z));
   function acorde() {
     if (C.cine || C.caido) return;
+    if (c.modo && c.modo.acorde && c.modo.acorde()) return;        // la historia se queda con el Acorde (el final con Karonte)
     if (C.reso < 100) { c.avisar('', 'El Acorde necesita la resonancia completa', 2); return; }
     const lista = cercanas(20).slice(0, 8);
     if (!lista.length) { c.avisar('', 'No hay Sordinas cerca', 1.8); return; }
@@ -747,15 +754,17 @@ export function crearCombate(c) {
     C.vida -= dano; C.herido = 0.4; C.tGrito = 0; C.tFuerza = 0; C.intocable = 0.75; C.golpe = null; C.picado = false; C.giro = 0; C.arpa = 0; C.sacude = 0.7; C.freno = 0.05; C.sinPelea = 0;
     const d = Math.hypot(J.x - x, J.z - z) || 1; J.vx = (J.x - x) / d * 7; J.vz = (J.z - z) / d * 7;
     sonido.herido(); el('golpeado').classList.remove('ve'); void el('golpeado').offsetWidth; el('golpeado').classList.add('ve');
-    if (C.vida <= 0) { C.vida = 0; C.caido = 0.001; sonido.caer(); document.body.classList.add('caido'); }
+    if (C.vida <= 0) { C.vida = 0; C.caido = 0.001; sonido.caer(); document.body.classList.add('caido'); if (c.eventos) c.eventos.emitir('caida', {}); }
   }
   function levantarse() {
     const h = hitos.filter(k => halladas.has(k.id)).sort((a, b) => Math.hypot(a.x - J.x, a.z - J.z) - Math.hypot(b.x - J.x, b.z - J.z))[0];
-    const x = h ? h.x + 2.2 : 0, z = h ? h.z + 4 : 58;
+    const donde = c.modo && c.modo.reaparecer ? c.modo.reaparecer() : null;      // la historia puede decidir dónde (en el vacío, por ejemplo)
+    const x = donde ? donde.x : h ? h.x + 2.2 : 0, z = donde ? donde.z : h ? h.z + 4 : 58;
     J.x = x; J.z = z; J.y = mundo.altura(x, z); J.vx = J.vz = 0; cam.pivote.set(x, J.y + 1.5, z);
-    for (let i = enemigos.length - 1; i >= 0; i--) if (enemigos[i].brota) enemigos.splice(i, 1);
+    if (!(donde && donde.conservar)) for (let i = enemigos.length - 1; i >= 0; i--) if (enemigos[i].brota) enemigos.splice(i, 1);
     C.caido = 0; C.vida = 100; C.reso = Math.max(C.reso, 40); C.intocable = 2; document.body.classList.remove('caido');
-    for (const e of enemigos) if (despierta(e)) { e.x = e.x0; e.z = e.z0; e.y = mundo.altura(e.x, e.z); e.vida = e.tipo === 'gran' ? Math.min(e.T.vida, e.vida + 15) : e.T.vida; e.estado = 'dormida'; e.despierta = 0; e.atada = 0; e.brazos = e.baja = 0; }
+    if (!(donde && donde.conservar)) for (const e of enemigos) if (despierta(e)) { e.x = e.x0; e.z = e.z0; e.y = mundo.altura(e.x, e.z); e.vida = e.tipo === 'gran' ? Math.min(e.T.vida, e.vida + 15) : e.T.vida; e.estado = 'dormida'; e.despierta = 0; e.atada = 0; e.brazos = e.baja = 0; }
+    if (c.eventos) c.eventos.emitir('levantarse', { donde });
   }
 
   // ================================================================ cinemáticas
@@ -822,7 +831,7 @@ export function crearCombate(c) {
   function pensar(e, dt) {
     const dx = J.x - e.x, dz = J.z - e.z, d = Math.hypot(dx, dz) || 1, T = e.T, hacia = Math.atan2(dx, dz);
     e.t += dt; e.destello = Math.max(0, e.destello - dt * 6); let vx = 0, vz = 0, mira = null, br = 0, ba = 0;
-    if (e.estado === 'dormida') { if (d < (e.tipo === 'gran' ? 22 : 19) && C.caido <= 0 && Math.abs(J.y - e.y) < 9) despertar(e); }
+    if (e.estado === 'dormida') { if (d < (e.tipo === 'gran' ? 22 : 19) && C.caido <= 0 && Math.abs(J.y - e.y) < 9 && !(c.modo && c.modo.sinMandos)) despertar(e); }   // en una escena sin mandos nadie despierta
     else if (e.estado === 'despertando') { if (e.t > 0) e.despierta = Math.min(1, e.despierta + dt / (e.tipo === 'gran' ? 1.9 : 0.65)); if (e.despierta >= 1) { e.estado = 'acecha'; e.t = 0; if (e.tipo === 'gran') { sonido.rugir(); C.sacude = 0.9; el('jefe').classList.add('visto'); } } }
     else if (e.estado === 'atada') { e.atada -= dt; if (e.atada <= 0) { e.atada = 0; e.estado = 'acecha'; e.t = 0; } }
     else if (e.estado === 'aturdida') { if (e.t > 0.42) { e.estado = 'acecha'; e.t = 0; e.paciencia = 0.05 + Math.random() * 0.35; } }

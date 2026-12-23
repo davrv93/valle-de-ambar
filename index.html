@@ -63,6 +63,7 @@
   #brujula .punto{position:absolute;left:50%;top:5px;width:40px;margin-left:-20px;text-align:center;font-size:12.5px;letter-spacing:.08em;opacity:0;
                   text-shadow:0 1px 8px rgba(0,0,0,.8);will-change:transform,opacity}
   #brujula .punto.mayor{top:3px;font-size:15px;font-weight:700;color:#ffe2b6}
+  #brujula .punto.objetivo::before{content:"";display:inline-block;width:9px;height:9px;margin-top:4px;border-radius:50%;background:#ffcf6b;box-shadow:0 0 10px rgba(255,190,80,.95)}
   #brujula .punto.hito::before{content:"";display:inline-block;width:7px;height:7px;margin-top:5px;background:#bfe1ff;transform:rotate(45deg);box-shadow:0 0 8px rgba(160,210,255,.9)}
   #botones{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px}
   body.jugando #botones{pointer-events:auto}
@@ -197,7 +198,8 @@
     <dt>C</dt><dd>Paso tranquilo</dd>
     <dt>Ratón</dt><dd>Girar la cámara (Esc suelta el cursor)</dd>
     <dt>Rueda</dt><dd>Acercar o alejar</dd>
-    <dt>M · H</dt><dd>Sonido · ocultar textos</dd>
+    <dt>M</dt><dd>Mapa del valle</dd>
+    <dt>N · H</dt><dd>Sonido · ocultar textos</dd>
   </dl>
   <dl class="con-dedos">
     <dt>Lado izquierdo</dt><dd>Palanca para moverse</dd>
@@ -207,11 +209,12 @@
     <dt>Arpa</dt><dd>Ata con cuerdas de luz</dd>
     <dt>Acorde</dt><dd>Aparece con la resonancia llena</dd>
     <dt>Baya</dt><dd>Cura</dd>
+    <dt>Mapa</dt><dd>Abre el mapa del valle</dd>
     <dt>Correr</dt><dd>Mantener para ir a fondo</dd>
   </dl>
   <p>Con control de consola: X golpea, Y arpa, B esquiva, A salta, LB acorde, RB corre, cruceta arriba baya, palanca derecha fija.</p>
   <p id="calidad-vista"></p>
-  <p>Personaje: FLUX klein y TripoSR. Cielo, suelo, rocas y árboles: Poly Haven (CC0). <a href="cine.html">Ver la escena de cine</a></p>
+  <p>Personajes: FLUX.2 klein, TRELLIS.2 y TripoSR. Física: Rapier. Cielo, suelo, rocas y árboles: Poly Haven (CC0). <a href="cine.html">Ver la escena de cine</a></p>
   <button type="button" id="reiniciar">Empezar de nuevo</button>
 </div>
 <div class="hud" id="aguante" aria-hidden="true"><div id="aguante-nivel"></div></div>
@@ -232,10 +235,10 @@
 <div id="portada">
   <p class="sobre">Héroe 3D hecho con IA</p>
   <h1 class="serif">Valle de Ámbar</h1>
-  <p class="bajada">Clave fue un arpa antes de ser espada. Las Sordinas le quitaron sus siete cuerdas y las encerraron en piedra. Devuélveselas, y el valle volverá a cantar.</p>
+  <p class="bajada">Clave fue un arpa antes de ser espada. Un silencio se volvió piedra y le quitó sus siete cuerdas. Devuélveselas, y el valle volverá a cantar.</p>
   <button type="button" id="entrar">Entrar al valle</button>
   <ul class="mandos con-teclado">
-    <li><b>W A S D</b> moverse</li><li><b>Clic</b> espada</li><li><b>Clic derecho</b> arpa</li><li><b>R</b> acorde final</li><li><b>Q</b> esquivar</li><li><b>Espacio</b> saltar</li><li><b>Mayús</b> correr</li>
+    <li><b>W A S D</b> moverse</li><li><b>Clic</b> espada</li><li><b>Clic derecho</b> arpa</li><li><b>R</b> acorde final</li><li><b>Q</b> esquivar</li><li><b>Espacio</b> saltar</li><li><b>Mayús</b> correr</li><li><b>M</b> mapa</li>
   </ul>
   <ul class="mandos con-dedos">
     <li><b>Izquierda</b> palanca</li><li><b>Derecha</b> cámara</li><li><b>Botones</b> espada, arpa y esquivar</li>

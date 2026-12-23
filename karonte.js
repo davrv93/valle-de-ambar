@@ -8,6 +8,9 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
 const VIOLETA = [1.7, 0.45, 3.4], OSCURO = [0.55, 0.12, 1.25];
+// Colores de las hojas: violeta mientras su nota está torcida, ámbar cuando el Acorde final se la devuelve.
+const ESTELA_V = [1.1, 0.30, 2.4], ESTELA_A = [2.4, 1.15, 0.28];
+const FILO_V = [0.85, 0.22, 1.8], FILO_A = [2.1, 1.0, 0.24];
 
 export function crearKaronte(d) {
   const { escena, meta, bin, cabezaMeta, binCabeza, tCuerpo, tCabeza, tDolor, material, mundo, J, combate, sonido, chispas, polvo, comun, vientoAire, acotar, suavizar } = d;
@@ -64,7 +67,7 @@ export function crearKaronte(d) {
 
   // ---------------- dos espadas violetas, de hoja curva ----------------
   const acero = new THREE.MeshStandardMaterial({ color: 0x2a1640, metalness: 0.9, roughness: 0.22, emissive: 0x3c0f78, emissiveIntensity: 0.55, flatShading: true });
-  const filoM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.85, 0.22, 1.8), fog: false });
+  const filoM = new THREE.MeshBasicMaterial({ color: new THREE.Color(...FILO_V), fog: false });
   const negro = new THREE.MeshStandardMaterial({ color: 0x120b18, metalness: 0.6, roughness: 0.4 });
   const LARGO = 0.98;
   function geoHoja(ancho) {
@@ -98,9 +101,10 @@ export function crearKaronte(d) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NE * 6), 3));
     g.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(NE * 4), 2));
     g.setIndex(Array.from({ length: NE - 1 }, (_, i) => [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]).flat());
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    // El color va en un uniforme para poder pasar la estela de violeta a ámbar en el Acorde final (purificar).
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uCol: { value: V(...ESTELA_V) } },
       vertexShader: 'attribute vec2 aE; varying vec2 vE; void main(){ vE = aE; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec2 vE; void main(){ float f = pow(clamp(vE.y, 0.0, 1.0), 2.2) + 0.8 * smoothstep(0.92, 1.0, vE.y); gl_FragColor = vec4(vec3(1.1, 0.30, 2.4) * f * vE.x * vE.x * vE.x * 0.7, 1.0); }' }));
+      fragmentShader: 'uniform vec3 uCol; varying vec2 vE; void main(){ float f = pow(clamp(vE.y, 0.0, 1.0), 2.2) + 0.8 * smoothstep(0.92, 1.0, vE.y); gl_FragColor = vec4(uCol * f * vE.x * vE.x * vE.x * 0.7, 1.0); }' }));
     m.frustumCulled = false; m.renderOrder = 8; m.visible = false; escena.add(m);
     return { esp, g, m, pts: [] };
   });
@@ -131,7 +135,14 @@ export function crearKaronte(d) {
 
   // ---------------- estado ----------------
   const K = { x: 0, z: 0, y: 0, alto: 0, rumbo: 0, vx: 0, vz: 0, vy: 0, estado: 'fuera', t: 0, vida: 60, fase: 0, k: 0, tg: 0, giro: 0, lado: 1,
-    espera: 1.5, forjaCada: 9, forjaT: 4, herido: 0, destello: 0, tocado: null, duelo: false, persigue: false, auraF: 0, golpeDado: false, salida: 0, flota: 0, invulnerable: 0 };
+    espera: 1.5, forjaCada: 9, forjaT: 4, herido: 0, destello: 0, tocado: null, duelo: false, persigue: false, auraF: 0, golpeDado: false, salida: 0, flota: 0, invulnerable: 0,
+    // Lo que usa la partida (rival.js); con los valores de partida Karonte se porta igual que siempre:
+    // ritmo multiplica sus esperas (0.7 = un 30 % más rápido), puro va de 0 (aura y hojas violetas) a 1 (sin aura,
+    // hojas ámbar), rinde es la rodilla en tierra ya suavizada y rumboPaz hacia dónde mira cuando está en paz.
+    ritmo: 1, puro: 0, rinde: 0, rumboPaz: 0 };
+  // Avisos para quien dirige la pelea: choque() al chocar las hojas; sinVida() al quedarse sin vida (si devuelve
+  // true, quien avisa decide qué pasa; si no, se repliega y vuelve con la vida llena, como siempre).
+  const al = { choque: null, sinVida: null };
   cuerpo.visible = cabeza.visible = false; aura.visible = false;
   const hacia = () => Math.atan2(J.x - K.x, J.z - K.z);
   const dist = () => Math.hypot(J.x - K.x, J.z - K.z);
@@ -141,6 +152,7 @@ export function crearKaronte(d) {
 
   function aparecer(x, z, rumbo = null) {
     K.x = x; K.z = z; K.y = sueloEn(x, z); K.rumbo = rumbo ?? hacia(); K.vx = K.vz = 0; K.vida = 60; K.herido = 0;
+    K.puro = 0; K.ritmo = 1; K.rinde = 0;                             // vuelve con su nota torcida, aunque antes estuviera en paz
     cuerpo.visible = cabeza.visible = true; aura.visible = true; poner('aparece');
     combate.explotar(x, K.y + 0.4, z, { col: VIOLETA, r: 1.6, dura: 0.7, ecos: false });
     combate.onda(x, z, 9, 11, { col: OSCURO });
@@ -179,6 +191,8 @@ export function crearKaronte(d) {
     const a = hacia(); J.vx += Math.sin(a) * 6; J.vz += Math.cos(a) * 6; K.vx -= Math.sin(a) * 8; K.vz -= Math.cos(a) * 8;
     sonido.impacto && sonido.impacto(2, 3);
     poner('retrocede'); K.vy = 4.5; K.invulnerable = 0.3;
+    // Al final: así quien escucha puede cambiarle el estado (rendirlo) sin que esto lo pise.
+    if (al.choque) { try { al.choque(); } catch (err) { console.error('karonte: choque', err); } }
   }
   function recibe(G) {
     if (K.invulnerable > 0) return;
@@ -188,7 +202,12 @@ export function crearKaronte(d) {
     chispas.soltar(K.x, K.y + 1.2, K.z, 26, { fuerza: 0.25, abre: 6, sube: 2.6, vida: 0.55, radio: 0.2 });
     combate.explotar(K.x, K.y + 1.2, K.z, { col: VIOLETA, r: 0.7, dura: 0.35, ecos: false });
     C.freno = Math.max(C.freno, 0.06); C.sacude = Math.max(C.sacude, 0.4);
-    if (K.vida <= 0) { K.vida = 60; poner('retrocede'); K.vy = 6; K.forjaT = K.forjaCada; }    // no cae: se repliega y vuelve
+    if (K.vida <= 0) {
+      let decide = false;
+      if (al.sinVida) { try { decide = al.sinVida() === true; } catch (err) { console.error('karonte: sinVida', err); } }
+      if (decide) { K.vida = Math.max(0, K.vida); return; }        // quien avisa ya le puso estado (rendido, por ejemplo)
+      K.vida = 60; poner('retrocede'); K.vy = 6; K.forjaT = K.forjaCada;                       // no cae: se repliega y vuelve
+    }
     else poner('herido');
   }
 
@@ -201,7 +220,8 @@ export function crearKaronte(d) {
     const G = C.golpe;
     if (G && C.tg >= G.activo[0] && C.tg <= G.activo[1] + 0.02 && dd < 2.4 + (C.paso === 2 ? 0.4 : 0) && K.tocado !== G) {
       const frente = Math.sin(J.rumbo) * (K.x - J.x) + Math.cos(J.rumbo) * (K.z - J.z);
-      if (frente > -0.2 && K.estado !== 'aparece' && K.estado !== 'fuera') { K.tocado = G; recibe(G); }
+      // Rendido o en paz ya no pelea: Clave lo atraviesa sin hacerle nada.
+      if (frente > -0.2 && K.estado !== 'aparece' && K.estado !== 'fuera' && K.estado !== 'rendido' && K.estado !== 'paz') { K.tocado = G; recibe(G); }
     }
     if (!G) K.tocado = null;
     for (let i = pendientes.length - 1; i >= 0; i--) { pendientes[i].cuando -= dt; if (pendientes[i].cuando <= 0) { brotar(pendientes[i]); pendientes.splice(i, 1); } }
@@ -224,7 +244,7 @@ export function crearKaronte(d) {
         K.espera -= dt; K.forjaT -= dt;
         if (K.t > 1.4 && Math.random() < dt * 0.6) K.lado = -K.lado;
         if (K.forjaT <= 0) { K.forjaT = K.forjaCada; forjar(3 + Math.floor(Math.random() * 3)); }
-        else if (K.espera <= 0) { K.espera = 1.4 + Math.random() * 1.4; poner('carga'); sonido.avisa && sonido.avisa(1.2); }
+        else if (K.espera <= 0) { K.espera = (1.4 + Math.random() * 1.4) * K.ritmo; poner('carga'); sonido.avisa && sonido.avisa(1.2); }
         if (!K.duelo) poner(K.persigue ? 'persigue' : 'quieto');
         break;
       }
@@ -271,7 +291,13 @@ export function crearKaronte(d) {
         if (!K.persigue) poner(K.duelo ? 'ronda' : 'quieto');
         break;
       }
+      case 'rendido':                                                // rodilla en tierra: ni ataca ni se mueve
+        break;
+      case 'paz':                                                    // quieto; si el héroe se acerca, lo mira
+        giroHacia(dd < 7 ? obj : K.rumboPaz, dt, 1.5);
+        break;
     }
+    K.rinde += ((K.estado === 'rendido' ? 1 : 0) - K.rinde) * (1 - Math.exp(-dt * (K.estado === 'rendido' ? 5 : 2.2)));
     // velocidad: lo pedido más el empuje que se apaga
     const fr = Math.exp(-dt * 6);
     K.vx = K.vx * fr + vx * (1 - fr) * (K.estado === 'carga' ? 3 : 1); K.vz = K.vz * fr + vz * (1 - fr) * (K.estado === 'carga' ? 3 : 1);
@@ -347,6 +373,21 @@ export function crearKaronte(d) {
       H.hombro_i.rotation.z -= 0.6 * e; H.hombro_d.rotation.z += 0.6 * e; H.pecho.rotation.x -= 0.15 * e;
     }
     if (K.estado === 'herido') { const e = Math.sin(Math.min(1, K.t / 0.38) * Math.PI); H.pecho.rotation.x -= 0.4 * e; H.cabeza.rotation.x -= 0.35 * e; raiz.rotation.x -= 0.15 * e; }
+    if (K.estado === 'paz') {                                        // de pie, hombros sueltos, las hojas colgando hacia el suelo
+      H.hombro_i.rotation.z -= 0.10; H.hombro_d.rotation.z += 0.10; H.codo_i.rotation.x -= 0.12; H.codo_d.rotation.x -= 0.12;
+    }
+    if (K.rinde > 0.001) {                                           // una rodilla en tierra, la cabeza baja, las hojas al suelo
+      const e = K.rinde;                                             // (el mismo esqueleto que el héroe: la pose de su caída)
+      raiz.position.y -= 0.44 * e; raiz.rotation.x = lerp(raiz.rotation.x, 0.06, e);
+      H.columna.rotation.x += 0.22 * e; H.pecho.rotation.x += 0.10 * e; H.cabeza.rotation.x += 0.34 * e;
+      H.muslo_i.rotation.x = lerp(H.muslo_i.rotation.x, -1.5, e); H.rodilla_i.rotation.x = lerp(H.rodilla_i.rotation.x, 1.6, e);
+      H.muslo_d.rotation.x = lerp(H.muslo_d.rotation.x, 0.05, e); H.rodilla_d.rotation.x = lerp(H.rodilla_d.rotation.x, 1.55, e);
+      H.pie_i.rotation.x = lerp(H.pie_i.rotation.x, -0.1, e); H.pie_d.rotation.x = lerp(H.pie_d.rotation.x, 0.7, e);
+      H.hombro_i.rotation.set(lerp(H.hombro_i.rotation.x, -0.35, e), 0, lerp(H.hombro_i.rotation.z, -0.16, e));
+      H.hombro_d.rotation.set(lerp(H.hombro_d.rotation.x, -0.35, e), 0, lerp(H.hombro_d.rotation.z, 0.16, e));
+      H.codo_i.rotation.x = lerp(H.codo_i.rotation.x, -0.5, e); H.codo_d.rotation.x = lerp(H.codo_d.rotation.x, -0.5, e);
+      H.mano_i.rotation.x = lerp(H.mano_i.rotation.x, 0.2, e); H.mano_d.rotation.x = lerp(H.mano_d.rotation.x, 0.2, e);
+    }
   }
   // Resortes en la espalda y el cuello, como los del héroe: el cuerpo sigue a la pose con retraso.
   const RES = [['columna', 24, 0.55], ['pecho', 20, 0.48], ['cabeza', 16, 0.40]].map(([n, w, z]) => ({ h: H[n], w, z, x: 0, vx: 0, y: 0, vy: 0, zz: 0, vz: 0, listo: false }));
@@ -364,12 +405,23 @@ export function crearKaronte(d) {
       r.h.rotation.x = ox + (r.x - ox) * w; r.h.rotation.y = oy + (r.y - oy) * w; r.h.rotation.z = oz + (r.zz - oz) * w;
     }
   }
-  const vSuave = V(), vVel = V(), vObj = V(), q = new THREE.Quaternion();
-  function viento(dt) {
-    vObj.copy(vientoAire).add(V(-K.vx * 0.16, (K.alto > 0 ? -K.vy * 0.07 : 0) + 0.04 + 0.25 * K.auraF, -K.vz * 0.16));
-    vVel.addScaledVector(vSuave.clone().sub(vObj), -90 * dt).multiplyScalar(Math.exp(-dt * 9)); vSuave.addScaledVector(vVel, dt);
+  const vSuave = V(), vVel = V(), vObj = V(), vDif = V(), q = new THREE.Quaternion();
+  function viento(dt) {                                              // mismas cuentas de siempre, sin crear vectores por cuadro
+    vObj.copy(vientoAire); vObj.x -= K.vx * 0.16; vObj.y += (K.alto > 0 ? -K.vy * 0.07 : 0) + 0.04 + 0.25 * K.auraF; vObj.z -= K.vz * 0.16;
+    vVel.addScaledVector(vDif.copy(vSuave).sub(vObj), -90 * dt).multiplyScalar(Math.exp(-dt * 9)); vSuave.addScaledVector(vVel, dt);
     vientoCabeza.value.copy(vSuave).applyQuaternion(H.cabeza.getWorldQuaternion(q).invert());
     vientoCuerpo.value.copy(vSuave).applyQuaternion(cuerpo.getWorldQuaternion(q).invert());
+  }
+
+  // Hojas, filo, gemas y estela: de violeta (puro = 0) a ámbar (puro = 1). Solo se recalcula cuando cambia.
+  const cFiloV = new THREE.Color(...FILO_V), cFiloA = new THREE.Color(...FILO_A);
+  const cAceroV = new THREE.Color(0x2a1640), cAceroA = new THREE.Color(0x3a2610), cEmV = new THREE.Color(0x3c0f78), cEmA = new THREE.Color(0x8a4a0c);
+  const vEstV = V(...ESTELA_V), vEstA = V(...ESTELA_A);
+  let puroVisto = 0;
+  function colorear(p) {
+    puroVisto = p;
+    filoM.color.copy(cFiloV).lerp(cFiloA, p); acero.color.copy(cAceroV).lerp(cAceroA, p); acero.emissive.copy(cEmV).lerp(cEmA, p);
+    for (const e of estelas) e.m.material.uniforms.uCol.value.copy(vEstV).lerp(vEstA, p);
   }
 
   function avanzar(dt, t) {
@@ -382,7 +434,11 @@ export function crearKaronte(d) {
     // el aura crece con la forja y late con la pelea
     const af = K.estado === 'forja' ? 1 : K.estado === 'aparece' ? 1 - suavizar(0.6, 1.3, K.t) : 0.12;
     K.auraF += (af - K.auraF) * (1 - Math.exp(-dt * 5));
-    aura.position.set(K.x, K.y - K.flota + 1.15, K.z); aura.scale.set(0.62 + 0.55 * K.auraF, 1, 0.62 + 0.55 * K.auraF); aura.material.uniforms.uF.value = 0.10 + 0.55 * K.auraF;
+    // Purificar: el aura (su nota torcida) sube, se abre y se apaga; con puro = 0 todo queda como siempre.
+    const p = K.puro, sube = p * p * 2.8, abre = 1 + 0.9 * p, apaga = (1 - p) * (1 - p);
+    aura.visible = cuerpo.visible && p < 0.995;
+    aura.position.set(K.x, K.y - K.flota + 1.15 + sube, K.z); aura.scale.set((0.62 + 0.55 * K.auraF) * abre, 1 + 0.6 * p, (0.62 + 0.55 * K.auraF) * abre); aura.material.uniforms.uF.value = (0.10 + 0.55 * K.auraF) * apaga;
+    if (p !== puroVisto) colorear(p);
     // La cara acusa el golpe enseguida y tarda en recomponerse.
     K.duele = Math.max(0, (K.duele || 0) - dt); const duele = K.duele > 0 || K.estado === 'herido' ? 1 : 0;
     dolor.value += (duele - dolor.value) * (1 - Math.exp(-dt * (duele > dolor.value ? 30 : 5)));
@@ -390,8 +446,26 @@ export function crearKaronte(d) {
     if (K.estado === 'forja' && Math.random() < dt * 30) chispas.soltar(K.x + (Math.random() - 0.5), K.y + 1.6 + Math.random() * 0.8, K.z + (Math.random() - 0.5), 1, { fuerza: 0.2, abre: 1.5, sube: 3, vida: 0.9 });
   }
 
-  return { K, H, cuerpo, cabeza, espadas, aparecer, quitar, forjar, avanzar, choque,
-    duelo(si = true) { K.duelo = si; if (si) { K.persigue = false; K.espera = 0.8; } },
+  return { K, H, cuerpo, cabeza, espadas, aparecer, quitar, forjar, avanzar, choque, al,
+    // ---- para la partida (rival.js); quien no los llama no nota nada ----
+    // Rodilla en tierra: deja de atacar y Clave ya no lo toca. rendir(false) lo pone de pie en guardia.
+    rendir(si = true) {
+      if (K.estado === 'fuera') return;
+      if (si) { K.duelo = K.persigue = false; pendientes.length = 0; K.vx = K.vz = 0; poner('rendido'); }
+      else if (K.estado === 'rendido') poner('quieto');
+    },
+    // En paz: quieto, sin aura, hojas ámbar y bajas. Con x, z lo deja ahí sin destello (para el Mirador al cargar).
+    paz(si = true, x, z, rumbo) {
+      if (!si) { if (K.estado === 'paz') poner('quieto'); return; }
+      if (x !== undefined) { K.x = x; K.z = z; K.y = sueloEn(x, z); }
+      if (rumbo !== undefined) K.rumbo = rumbo;
+      K.rumboPaz = K.rumbo; K.duelo = K.persigue = false; pendientes.length = 0; K.vx = K.vz = K.vy = 0; K.alto = 0; K.vida = 60; K.puro = 1;
+      cuerpo.visible = cabeza.visible = true; poner('paz');
+    },
+    ritmo(f = 1) { K.ritmo = f; },                                   // 0.7: sus esperas duran un 30 % menos
+    purificar(p) { K.puro = Math.min(1, Math.max(0, p)); },          // 0 aura y hojas violetas … 1 sin aura, hojas ámbar
+    olvidarForja() { pendientes.length = 0; },                       // los golems que iban a brotar ya no brotan
+    duelo(si = true) { K.duelo = si; if (si) { K.persigue = false; K.espera = 0.8 * K.ritmo; } },
     perseguir(si = true) { K.persigue = si; if (si) K.duelo = false; },
     atacar() { if (K.estado !== 'fuera') { poner('carga'); K.espera = 1.6; } },
     ir(x, z, rumbo) { K.x = x; K.z = z; if (rumbo !== undefined) K.rumbo = rumbo; } };

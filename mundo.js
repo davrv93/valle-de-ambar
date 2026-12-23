@@ -26,6 +26,9 @@ import { crearGalaxias } from './galaxias.js';
 import { crearFisica } from './fisica.js';
 import { raicesDePelo, crearMechones } from './mechones.js';
 import { crearBrazos, quitarBrazos } from './brazos.js';
+import { crearHistoria } from './historia.js';
+import { crearMapa } from './mapa.js';
+import { crearRival } from './rival.js';
 
 const q = new URLSearchParams(location.search);
 const rad = THREE.MathUtils.degToRad;
@@ -1762,6 +1765,8 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     hud.brujula.appendChild(s);
     return { s, h };
   });
+  const marcaObjetivo = document.createElement('span');
+  marcaObjetivo.className = 'punto objetivo'; marcaObjetivo.hidden = true; hud.brujula.appendChild(marcaObjetivo);
   function pintarCuenta() { hud.piedras.textContent = `${halladas.size} de ${hitos.length}`; }
   pintarCuenta();
   let avisoHasta = 0;
@@ -1785,9 +1790,10 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     combate.encender(); combate.C.vida = 100; combate.C.reso = Math.min(100, combate.C.reso + 35);
     hud.hallazgo.classList.add('visto');
     avisoHasta = t + 8;
+    eventos.emitir('piedra', { hito: h, cuantas: halladas.size });
     guardar();
   }
-  function guardar() { guardarPartida({ halladas: [...halladas], x: Math.round(J.x * 10) / 10, z: Math.round(J.z * 10) / 10, rumbo: Math.round(J.rumbo * 100) / 100, ...combate.datos() }); }
+  function guardar() { if (q.has('noguardar')) return; guardarPartida({ halladas: [...halladas], x: Math.round(J.x * 10) / 10, z: Math.round(J.z * 10) / 10, rumbo: Math.round(J.rumbo * 100) / 100, ...combate.datos(), ...(historia ? historia.datos() : {}) }); }
   let aguanteVisto = -1;
   function pintarHud(t) {
     const ancho = hud.brujula.clientWidth || 300, pxPorRad = ancho / 2.2;
@@ -1800,6 +1806,9 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     };
     for (const m of marcas) poner(m.s, m.ang);
     for (const m of marcasHito) if (!m.s.hidden) poner(m.s, Math.atan2(m.h.x - J.x, m.h.z - J.z));
+    const meta = historia && historia.objetivo();                    // hacia dónde manda ir la historia
+    marcaObjetivo.hidden = !(meta && Number.isFinite(meta.x));
+    if (!marcaObjetivo.hidden) poner(marcaObjetivo, Math.atan2(meta.x - J.x, meta.z - J.z));
     const a = Math.round(J.aguante * 100);
     if (a !== aguanteVisto) {
       aguanteVisto = a;
@@ -1967,9 +1976,19 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
   }
   ponerNivel(nivelNombre);
 
+  // ---------------- historia, mapa y rival: lo que comparten (GUION.md, «Contrato técnico») ----------------
+  const eventos = (() => {
+    const oyentes = new Map();
+    return { en(nombre, fn) { if (!oyentes.has(nombre)) oyentes.set(nombre, []); oyentes.get(nombre).push(fn); },
+      emitir(nombre, datos = {}) { for (const fn of oyentes.get(nombre) || []) { try { fn(datos); } catch (err) { console.error('evento ' + nombre, err); } } } };
+  })();
+  // Quien enciende un modo lo apaga. reaparecer() y acorde() son funciones que pone rival.js mientras dura el clímax.
+  const modo = { sinMandos: false, intocable: false, sinEmboscadas: false, pausa: false, reaparecer: null, acorde: null, blanco: null };
+  let historia = null, mapa = null, rival = null, director = null;
+
   // ---------------- combate ----------------
   const paramsCombate = { escena, camara, mundo, J, H, heroe, raiz, cam, sonido, comun, conSombraMapa, particulas, chispas, polvo, burbujas, hitos, halladas, partida, boca, esfuerzo, grito, sereno, golpeRecibido, tactil, quietud,
-    acotar, envolver, suavizar, solDir, tRocaDif, GLSL_MUNDO, uniformesMundo: { tAltura: uAltura, tMapa: uMapa }, avisar, guardar };
+    acotar, envolver, suavizar, solDir, tRocaDif, GLSL_MUNDO, uniformesMundo: { tAltura: uAltura, tMapa: uMapa }, avisar, guardar, eventos, modo };
   const combate = crearCombate(paramsCombate);
   // Cuerpos con la muñeca corregida (hornear_trellis.py --forma): lo que cuelga de la mano se queda donde estaba.
   for (const [lado, d] of Object.entries(heroeMeta.esqueleto?.muneca_subida || {})) for (const o of H['mano_' + lado].children) if (!o.isBone) o.position.sub(new THREE.Vector3(...d));
@@ -2028,6 +2047,18 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
   // ---------------- peces de colores en el agua honda ----------------
   const peces = crearPeces({ escena, mundo, comun, J, camara, solDir, solLuz, cieloLuz, gotas, laguna: LAGUNA });
 
+  // ---------------- historia (historia.js), mapa (mapa.js) y Karonte en la partida (rival.js) ----------------
+  // Los tres reciben el mismo contexto. Entre ellos se hablan por ctx.historia, ctx.mapa y ctx.rival, que solo
+  // existen después de crearlos: se usan dentro de funciones, nunca durante la creación.
+  const ctx = { THREE, q, escena, camara, cam, J, H, heroe, mundo, hitos, halladas, partida, combate, sonido, chispas, polvo, comun, galaxias, mandos, tactil,
+    lugar: LUGAR, eventos, modo, cargarKaronte, vacio, avisar, guardar, acotar, envolver, suavizar: suavizarS,
+    get fisica() { return fisica; }, get karonte() { return karonte; }, get jugando() { return jugando; }, get t() { return t; },
+    ir: (x, z, rumbo) => window.__valle.ir(x, z, rumbo),
+    dirigir(fn) { director = fn || null; } };                           // fn(camara, dt, t) lleva la cámara; null la devuelve al juego
+  historia = ctx.historia = crearHistoria(ctx);
+  mapa = ctx.mapa = crearMapa(ctx);
+  rival = ctx.rival = crearRival(ctx);
+
   // ---------------- un cuadro ----------------
   let t = 0, ultimoGuardado = 0;
   const APERTURA_JUEGO = Number(q.get('apertura')) || 2.6;               // desenfoque leve: es un juego, hay que ver a lo lejos
@@ -2035,7 +2066,7 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
   function fotograma(real) {
     const reloj = Math.min(real, 0.05), dt = reloj * combate.escala(reloj);      // el combate frena o alenta el tiempo
     t += dt;
-    const leida = mandos.leer(reloj), ent = combate.antes(dt, jugando || mandos.forzada.activa ? leida : nada, jugando);
+    const leida = mandos.leer(reloj), ent = combate.antes(dt, (jugando && !modo.sinMandos) || mandos.forzada.activa ? leida : nada, jugando);
     const x0 = J.x, z0 = J.z;
     if (dt > 0) mover(dt, ent);
     if (fisica && dt > 0) fisica.barrer(x0, z0);                        // Rapier: el movimiento propio no atraviesa a nadie
@@ -2065,12 +2096,15 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     if (karonte) karonte.avanzar(dt, t);
     galaxias.avanzar(dt);
     avanzarVacio();
+    if (modo.intocable) combate.C.intocable = Math.max(combate.C.intocable, 0.3);
+    historia.avanzar(dt, reloj); rival.avanzar(dt, reloj);
     for (const p of [polvo, gotas, chispas, burbujas]) p.avanzar(dt);
     avanzarBajoAgua(dt);
     if (combate.encuadre()) fundidoHeroe.value = 1;
     else { moverCamara(reloj, ent); combate.temblar(camara.position); camara.updateMatrixWorld(); }
     // Para grabar: un director externo puede llevar la cámara (ver __valle.director).
     if (window.__valle && window.__valle.director) { window.__valle.director(camara, dt, t); fundidoHeroe.value = 1; camara.updateMatrixWorld(); }
+    if (director) { director(camara, dt, t); fundidoHeroe.value = 1; camara.updateMatrixWorld(); }            // cinemáticas de la historia
     veloSegunCamara();
     peces.avanzar(dt, t);
 
@@ -2103,6 +2137,7 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     colocarObjetos();
     solVista.value.copy(solDir).transformDirection(camara.matrixWorldInverse);
     pintarHud(t);
+    mapa.avanzar(reloj);
 
     // 1. escena en alto rango dinámico  2. media resolución y foco  3. resplandor  4. tono, color y grano
     render.setRenderTarget(rtEscena);
@@ -2191,6 +2226,7 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     document.body.classList.add('jugando');
     lienzo.focus({ preventScroll: true });
     if (!tactil && !q.has('entrar')) mandos.capturar();
+    eventos.emitir('entrar', { nueva: halladas.size === 0 && !partida.historia });
   }
   el('entrar').addEventListener('click', entrar);
   const bSonido = el('b-sonido');
@@ -2205,7 +2241,8 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
     location.reload();
   });
   addEventListener('keydown', e => {
-    if (e.code === 'KeyM') bSonido.click();
+    if (e.code === 'KeyN') bSonido.click();
+    if (e.code === 'KeyM' && jugando) mapa.alternar();
     if (e.code === 'KeyH') document.body.classList.toggle('sin-hud');
     if (e.code === 'Enter' && !jugando) entrar();
   });
@@ -2264,14 +2301,14 @@ float brumaCielo(vec3 d) { return 1.0 - smoothstep(-0.02, 0.07, d.y); }`;
   }
   function avanzarVacio() { if (pisoEstelar && pisoEstelar.visible) { pisoEstelar.position.set(J.x, J.y + 0.03, J.z); cieloEstrellas.position.copy(camara.position); } }
   window.__valle = { cuadro: fotograma, vacio, pelo: peloD.value, pendulos, cargarKaronte, karonte: null, burbujas, galaxias, pausa: false, combate, boca, esfuerzo, H, J, cam, camara, escena, mundo, hitos, mandos, peces, sonido, grito, sereno, golpeRecibido, lugar: LUGAR, director: null, fundido: fundidoHeroe, ir(x, z, rumbo = J.rumbo) { J.x = x; J.z = z; J.y = mundo.altura(x, z); J.rumbo = rumbo; J.vx = J.vz = 0; cam.pivote.set(x, J.y + 1.5, z); },
-    medir: cronometrar, nivel: () => nivelNombre, ponerNivel, info: () => render.info.render };
+    medir: cronometrar, nivel: () => nivelNombre, ponerNivel, info: () => render.info.render, historia, mapa, rival, eventos, modo, ctx };
 
   // ---------------- bucle ----------------
   const pausas = new Float32Array(60), vigila = !calidadPedida;
   let llamada = 0, ultimaLlamada = 0, ultimoCuadro = 0, refresco = 16.7, pintados = 0;
   function bucle(ahora) {
     requestAnimationFrame(bucle);
-    if (window.__valle.pausa) return;
+    if (window.__valle.pausa || modo.pausa) return;
     pausas[llamada % 60] = ahora - ultimaLlamada; ultimaLlamada = ahora;
     if (++llamada % 60 === 0) refresco = Math.max(4, Float32Array.from(pausas).sort()[30]);
     const cada = Math.max(1, Math.floor(1000 / refresco / cuadrosPorSegundo + 0.25));
